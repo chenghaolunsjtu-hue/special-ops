@@ -1,0 +1,19 @@
+{
+  "name": "特战行动：零号协议",
+  "short_name": "特战行动",
+  "description": "15v15 科幻俯视 2.5D 战术射击四章百关战役",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#070b12",
+  "theme_color": "#070b12",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
