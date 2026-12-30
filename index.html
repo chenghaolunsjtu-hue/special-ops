@@ -540,6 +540,7 @@
   #tBtnJump { right: 122px; bottom: 14px; width: 44px; height: 44px; border-color: #34d399; }
   #tBtnReload { right: 172px; bottom: 16px; width: 38px; height: 38px; border-color: #94a3b8; font-size: 10px; }
   #tBtnMissile { right: 108px; bottom: 68px; width: 52px; height: 52px; border-color: #fb923c; background: rgba(124,45,18,0.72); font-size: 12px; display: none; }
+  #tBtnSkill3 { right: 148px; bottom: 112px; width: 50px; height: 50px; border-color: #22d3ee; background: radial-gradient(circle, rgba(14,116,144,0.85), rgba(15,23,42,0.85)); color: #e0f2fe; font-size: 11px; display: none; box-shadow: 0 0 12px rgba(34,211,238,0.45); }
   #tBtnBarrage { right: 48px; bottom: 116px; width: 54px; height: 54px; border-color: #f43f5e; background: rgba(136,19,55,0.75); font-size: 12px; display: none; }
 
   #hudTop {
@@ -1589,6 +1590,7 @@
   <button class="touch-btn" id="tBtnJump" data-ctrl="tBtnJump">跳跃<span class="cd-txt" id="tCdJump"></span></button>
   <button class="touch-btn" id="tBtnReload" data-ctrl="tBtnReload">换弹</button>
   <button class="touch-btn" id="tBtnMissile" data-ctrl="tBtnMissile"><span id="tLblS1">导弹</span><span class="cd-txt" id="tCdMissile"></span></button>
+  <button class="touch-btn" id="tBtnSkill3" data-ctrl="tBtnSkill3"><span id="tLblS3">浮游炮</span><span class="cd-txt" id="tCdSkill3"></span></button>
   <button class="touch-btn" id="tBtnBarrage" data-ctrl="tBtnBarrage"><span id="tLblS2">轰炸</span><span class="cd-txt" id="tCdBarrage"></span></button>
 </div>
 
@@ -1969,8 +1971,9 @@ const DEFAULT_TOUCH_LAYOUT = {
   aimJoy:     { x: 0.86, y: 0.77, scale: 1.0, alpha: 0.78, label: '右瞄准摇杆' },
   tBtnJump:   { x: 0.91, y: 0.45, scale: 1.0, alpha: 0.88, label: '跳跃键' },
   tBtnReload: { x: 0.72, y: 0.83, scale: 0.95, alpha: 0.84, label: '换弹键' },
-  tBtnMissile:{ x: 0.74, y: 0.60, scale: 1.0, alpha: 0.90, label: '机甲导弹' },
-  tBtnBarrage:{ x: 0.81, y: 0.43, scale: 1.0, alpha: 0.90, label: '集群轰炸' }
+  tBtnMissile:{ x: 0.74, y: 0.60, scale: 1.0, alpha: 0.90, label: '技能1/导弹' },
+  tBtnSkill3: { x: 0.67, y: 0.46, scale: 1.0, alpha: 0.90, label: '零号浮游炮' },
+  tBtnBarrage:{ x: 0.81, y: 0.43, scale: 1.0, alpha: 0.90, label: '大招/轰炸' }
 };
 let settings = { sound: true, touchMode: 'auto', joyMode: 'floating', shake: true, zoomMode: 'auto', seenTutorial: false, lastRole: 'agent', lastAgentWeapon: 'smg' };
 function isRoleUnlocked(role) { return role === 'agent' || isUnlocked(role); }
@@ -2427,12 +2430,12 @@ function showBriefModal(lv) {
     <li class="${hasTitan ? '' : 'dim'}">▸ <b>天基轨道激光</b>：${hasTitan ? '智能锁敌·卫星追踪·引力聚怪核爆' : '第76关解锁'}</li>
     <li class="${hasTitan ? '' : 'dim'}">▸ <b>泰坦霸体</b>：${hasTitan ? '常驻15%重甲减伤·受控时长减半' : '第76关解锁'}</li>`;
 
-  document.getElementById('briefZeroTag').textContent = hasZero ? '已解锁 · 通关毕业神将' : '🔒 通关第100关解锁';
+  document.getElementById('briefZeroTag').textContent = hasZero ? '已解锁 · 三技神将' : '🔒 通关第100关解锁';
   document.getElementById('briefZeroWeapons').innerHTML = `
-    <li class="${hasZero ? '' : 'dim'}">▸ <b>零号双星光矛</b>：${hasZero ? '双发高速贯穿量子光矛+命中爆裂破盾' : '通关第100关解锁'}</li>
-    <li class="${hasZero ? '' : 'dim'}">▸ <b>时空裂隙(Q)</b>：${hasZero ? '长距瞬移三段裂隙爆破+满盾70%量子减伤' : '通关第100关解锁'}</li>
-    <li class="${hasZero ? '' : 'dim'}">▸ <b>究极技·终末超新星(E)</b>：${hasZero ? '黑洞引力坍缩+8道连锁光束+超新星核爆+全队狂暴' : '通关第100关解锁'}</li>
-    <li class="${hasZero ? '' : 'dim'}">▸ <b>零号支配</b>：${hasZero ? '常驻18%减伤+抗控+每次击杀双技能减1秒CD' : '通关第100关解锁'}</li>`;
+    <li class="${hasZero ? '' : 'dim'}">▸ <b>零号双星光矛</b>：${hasZero ? '双发高速贯穿光矛+命中爆裂破盾（常驻18%减伤·对BOSS+15%破核）' : '通关第100关解锁'}</li>
+    <li class="${hasZero ? '' : 'dim'}">▸ <b>技能1·时空裂隙(Q)</b>：${hasZero ? '长距瞬移三段裂隙眩晕+回盾35%+3秒暴击强化' : '通关第100关解锁'}</li>
+    <li class="${hasZero ? '' : 'dim'}">▸ <b>技能2·量子浮游炮(F)</b>：${hasZero ? '召唤4枚浮游炮持续6.5秒自动齐射激光+2.5秒70%壁垒回盾65%' : '通关第100关解锁'}</li>
+    <li class="${hasZero ? '' : 'dim'}">▸ <b>究极技·终末超新星(E)</b>：${hasZero ? '黑洞聚怪+8道连锁光束+超新星核爆+全队狂暴充盾' : '通关第100关解锁'}</li>`;
 
   document.getElementById('cardMech').classList.toggle('locked', !hasMech);
   document.getElementById('cardPhantom').classList.toggle('locked', !hasPhantom);
@@ -3272,12 +3275,12 @@ const TALENT_TREE = {
       next: lv => `下级(Lv.${lv+1})：范围 +${(lv+1)*12}%，麻痹 ${(2.4+(lv+1)*0.4).toFixed(1)}秒，碎盾 +${(lv+1)*30}%`
     },
     {
-      key: 'ph_ult', tier: 3, icon: '☠', name: '处决协议', tag: '终极 · 斩杀刷新',
+      key: 'ph_ult', tier: 3, icon: '☠', name: '处决协议', tag: '终极 · 斩杀追影',
       reqNode: null, reqLv: 0, reqRolePts: 5,
       desc: lv => lv > 0
-        ? `当前：对 40% 血以下敌人造成 +${lv*15}% 斩杀增伤；每次击杀立即缩减双技能冷却 ${lv*14}%！`
-        : '对低血量目标（含BOSS）触发高额斩杀，且每次击杀瞬间缩减闪现与震爆冷却，无限连招！',
-      next: lv => `下级(Lv.${lv+1})：斩杀增伤 +${(lv+1)*15}%，击杀减CD ${(lv+1)*14}%`
+        ? `当前：对 40% 血以下敌人造成 +${lv*15}% 斩杀增伤；每次击杀瞬间回满弹匣并获得 3秒移速 +${lv*5}%！`
+        : '对低血量目标（含BOSS）触发高额斩杀，且每次击杀自动回满弹匣并进入 3秒高速追猎！',
+      next: lv => `下级(Lv.${lv+1})：斩杀增伤 +${(lv+1)*15}%，击杀追猎移速 +${(lv+1)*5}%`
     }
   ],
   titan: [
@@ -3316,12 +3319,12 @@ const TALENT_TREE = {
   ],
   zero: [
     {
-      key: 'zr_core', tier: 1, icon: '🌌', name: '零号奇点核', tag: '核心 · 全维增幅',
+      key: 'zr_core', tier: 1, icon: '🌌', name: '零号奇点核', tag: '核心 · 浮游增幅',
       reqNode: null, reqLv: 0, reqRolePts: 0,
       desc: lv => lv > 0
-        ? `当前：零号觉醒血盾上限 +${lv*9}%、脱战回盾 +${lv*20}%，双星光矛射速额外 +${lv*5}%！`
-        : '强化零号核心输出效率：大幅提升血盾上限、极速回盾与零号双星光矛射速。',
-      next: lv => `下级(Lv.${lv+1})：血盾 +${(lv+1)*9}%，回盾 +${(lv+1)*20}%，光矛射速 +${(lv+1)*5}%`
+        ? `当前：零号血盾上限 +${lv*9}%、双星光矛射速 +${lv*5}%，量子浮游炮激光伤害 +${lv*12}%、持续延长 +${(lv*0.4).toFixed(1)}秒！`
+        : '强化零号核心与【量子浮游炮】：大幅提升血盾上限、光矛射速与浮游炮伤害/持续时长。',
+      next: lv => `下级(Lv.${lv+1})：血盾 +${(lv+1)*9}%，光矛射速 +${(lv+1)*5}%，浮游炮伤 +${(lv+1)*12}%`
     },
     {
       key: 'zr_rift', tier: 2, branch: 'A', icon: '⚡', name: '裂隙幻影步', tag: '闪杀流 · 瞬移暴击',
@@ -3343,9 +3346,9 @@ const TALENT_TREE = {
       key: 'zr_ult', tier: 3, icon: '👑', name: '纪元主宰', tag: '终极 · 过载无限弹',
       reqNode: null, reqLv: 0, reqRolePts: 5,
       desc: lv => lv > 0
-        ? `当前：每次击杀缩减双技能 CD ${(1.0 + lv*0.35).toFixed(2)}秒；释放终末超新星后进入 5秒零号过载（无限弹药 +25%移速 +${lv*8}%全伤）！`
-        : '放大零号支配的击杀减 CD，释放究极技后开启 5秒零号过载：无限弹药、狂飙移速与超高增伤！',
-      next: lv => `下级(Lv.${lv+1})：击杀减CD ${(1.0+(lv+1)*0.35).toFixed(2)}秒，过载全伤 +${(lv+1)*8}%`
+        ? `当前：释放终末超新星后开启 ${(4.5 + lv*0.5).toFixed(1)}秒「零号过载」：无限弹药、移速 +25%、全伤害 +${lv*10}% 且暴击伤害 +${lv*12}%！`
+        : '释放究极技后开启「零号过载」爆发态：无限弹药、狂飙移速与超高全伤/暴伤增幅！',
+      next: lv => `下级(Lv.${lv+1})：过载 ${(4.5+(lv+1)*0.5).toFixed(1)}秒，全伤 +${(lv+1)*10}%，暴伤 +${(lv+1)*12}%`
     }
   ]
 };
@@ -4208,10 +4211,22 @@ function updateMapObjective(dt) {
     if (player.ambushTimer > 0 && player.role === 'phantom') {
       pillsHtml += `<span class="buff-pill" style="border-color:#c084fc;color:#e9d5ff;">🗡 暗影伏击就绪 · 首枪必暴</span>`;
     }
+    if (player.phHuntTimer > 0 && player.role === 'phantom') {
+      pillsHtml += `<span class="buff-pill" style="border-color:#a855f7;color:#f3e8ff;">👻 猎杀追影 · ${player.phHuntTimer.toFixed(1)}s</span>`;
+    }
     if (player.aegisTimer > 0 && player.role === 'titan') {
       const ttAegis = getTalentLv('tt_aegis');
       const dmgPct = 20 + ttAegis * 7;
       pillsHtml += `<span class="buff-pill" style="border-color:#fbbf24;color:#fef08a;">${ttAegis > 0 ? '✨ 圣盾共振场' : '🛡 能量穹顶'} +${dmgPct}%伤/反伤 · ${player.aegisTimer.toFixed(1)}s</span>`;
+    }
+    if (player.zeroDronesTimer > 0 && player.role === 'zero') {
+      pillsHtml += `<span class="buff-pill" style="border-color:#22d3ee;color:#a5f3fc;">🛸 量子浮游炮 ×4 · ${player.zeroDronesTimer.toFixed(1)}s</span>`;
+    }
+    if (player.zeroShieldTimer > 0 && player.role === 'zero') {
+      pillsHtml += `<span class="buff-pill" style="border-color:#38bdf8;color:#e0f2fe;">🛡 量子壁垒 -70%伤 · ${player.zeroShieldTimer.toFixed(1)}s</span>`;
+    }
+    if (player.zeroOverdriveTimer > 0 && player.role === 'zero') {
+      pillsHtml += `<span class="buff-pill" style="border-color:#fde047;color:#fef08a;">👑 零号过载 · 无限弹 ${player.zeroOverdriveTimer.toFixed(1)}s</span>`;
     }
   }
   if (bb) {
@@ -4422,7 +4437,7 @@ function applyRole(u, role) {
     u.ammo = { mech_mg: 90, flame: 24 };
     u.missileCd = 2; u.barrageCd = 4;
   } else if (role === 'zero') {
-    // 通关第100关隐藏毕业角色：零号觉醒（零号双星光矛 + 时空裂隙 + 究极技·终末超新星 + 击杀减CD支配）
+    // 通关第100关隐藏毕业角色：零号觉醒（零号双星光矛 + 3主动技能：时空裂隙Q / 量子浮游炮F / 终末超新星E）
     const zrCore = u.isPlayer ? (1 + getTalentLv('zr_core') * 0.09) : 1;
     u.radius = 22;
     u.maxHp = Math.round(1180 * bonus.hp * zrCore); u.hp = u.maxHp;
@@ -4430,7 +4445,7 @@ function applyRole(u, role) {
     u.speed = Math.round(285 * (u.isPlayer ? pBonus.speed : 1));
     u.weaponKey = 'zero_lance';
     u.ammo = { zero_lance: getUnitMag(u, 'zero_lance') };
-    u.missileCd = 0; u.barrageCd = 0;
+    u.missileCd = 0; u.skill3Cd = 0; u.barrageCd = 0;
   } else if (role === 'titan') {
     // 第76关终极角色：泰坦领主（终极重甲霸体 + 裁决等离子炮 + 能量穹顶反伤 + 追踪天基激光）
     const ttCore = u.isPlayer ? (1 + getTalentLv('tt_core') * 0.08) : 1;
@@ -4488,7 +4503,9 @@ function applyRole(u, role) {
   u.jumpZ = 0; u.jumpVz = 0; u.jumpCd = 0;
   u.stunTimer = 0; u.shieldRegenDelay = 0;
   u.stealthTimer = 0; u.aegisTimer = 0;
-  u.rollArmorTimer = 0; u.overdriveTimer = 0; u.ambushTimer = 0;
+  u.rollArmorTimer = 0; u.overdriveTimer = 0; u.ambushTimer = 0; u.phHuntTimer = 0;
+  u.skill3Cd = 0; u.zeroDronesTimer = 0; u.zeroDroneFireCd = 0;
+  u.zeroShieldTimer = 0; u.zeroCritTimer = 0; u.zeroOverdriveTimer = 0;
   u.thornsCd = 0; u.armorBreakTimer = 0; u.armorBreakMult = 1;
   u.burnTimer = 0; u.burnDps = 0; u.burnOwner = null;
   u.aegisBuffTimer = 0; u.aegisBuffMult = 1;
@@ -4685,7 +4702,7 @@ const CLASS_SKILL_META = {
   mech:    { wName: '双联机枪', s1: '导弹', s1Full: '战术导弹', s1Sub: '双发追踪', s2: '轰炸', s2Full: '集群轰炸', s2Sub: '7发齐射' },
   phantom: { wName: '穿云狙',   s1: '闪现', s1Full: '量子闪现', s1Sub: '瞬移隐身', s2: '震爆', s2Full: '脉冲震爆', s2Sub: '范围麻痹' },
   titan:   { wName: '等离子炮', s1: '穹顶', s1Full: '能量穹顶', s1Sub: '震退反伤', s2: '天基', s2Full: '天基激光', s2Sub: '追踪聚怪' },
-  zero:    { wName: '双星光矛', s1: '裂隙', s1Full: '时空裂隙', s1Sub: '瞬移满盾', s2: '超新星', s2Full: '终末超新星', s2Sub: '究极必杀' }
+  zero:    { wName: '双星光矛', s1: '裂隙', s1Full: '时空裂隙', s1Sub: '瞬移震爆', s3: '浮游炮', s3Full: '量子浮游炮', s3Sub: '4炮+壁垒', s2: '超新星', s2Full: '终末超新星', s2Sub: '究极必杀' }
 };
 
 function buildLoadoutUI() {
@@ -4694,7 +4711,10 @@ function buildLoadoutUI() {
   const role = player.role;
   const isAgent = role === 'agent';
   const hasS2 = role === 'mech' ? isUnlocked('barrage') : !isAgent;
+  const hasS3 = role === 'zero';
   document.getElementById('tBtnMissile').style.display = isAgent ? 'none' : 'flex';
+  const btnS3 = document.getElementById('tBtnSkill3');
+  if (btnS3) btnS3.style.display = hasS3 ? 'flex' : 'none';
   document.getElementById('tBtnBarrage').style.display = (!isAgent && hasS2) ? 'flex' : 'none';
   document.getElementById('hudRoleName').textContent = ROLE_NAMES[role] || '特工';
 
@@ -4716,14 +4736,17 @@ function buildLoadoutUI() {
       </div>`;
   } else {
     const m = CLASS_SKILL_META[role];
-    const lbl1 = document.getElementById('tLblS1'), lbl2 = document.getElementById('tLblS2');
+    const lbl1 = document.getElementById('tLblS1'), lbl2 = document.getElementById('tLblS2'), lbl3 = document.getElementById('tLblS3');
     if (lbl1) lbl1.textContent = m.s1;
     if (lbl2) lbl2.textContent = m.s2;
+    if (lbl3 && m.s3) lbl3.textContent = m.s3;
     const maxMag = getUnitMag(player, player.weaponKey);
+    const s3SlotHtml = hasS3 ? `
+      <div class="slot" id="slot_skill3" style="border-color:rgba(34,211,238,0.65);" onclick="if(player&&player.alive)triggerSkill3(player)"><span class="key">F</span><div class="name">${m.s3Full}</div><div class="sub">${m.s3Sub}</div><div class="cd-overlay" id="cd_skill3"></div></div>` : '';
     bar.innerHTML = touchEnabled ? `
       <div class="slot active" id="slot_main_w" style="width:78px;"><div class="name">${m.wName}</div><div class="sub" id="ammo_main_w">${player.ammo[player.weaponKey]}/${maxMag}</div></div>` : `
       <div class="slot active" id="slot_main_w"><span class="key">左键</span><div class="name">${m.wName}</div><div class="sub" id="ammo_main_w">${player.ammo[player.weaponKey]}/${maxMag}</div></div>
-      <div class="slot" id="slot_missile" onclick="if(player&&player.alive)triggerSkill1(player)"><span class="key">Q</span><div class="name">${m.s1Full}</div><div class="sub">${m.s1Sub}</div><div class="cd-overlay" id="cd_missile"></div></div>
+      <div class="slot" id="slot_missile" onclick="if(player&&player.alive)triggerSkill1(player)"><span class="key">Q</span><div class="name">${m.s1Full}</div><div class="sub">${m.s1Sub}</div><div class="cd-overlay" id="cd_missile"></div></div>${s3SlotHtml}
       <div class="slot ${hasS2?'':'locked'}" id="slot_barrage" onclick="if(player&&player.alive)triggerSkill2(player, mouse.wx, mouse.wy)"><span class="key">E</span><div class="name">${m.s2Full}</div><div class="sub">${hasS2?m.s2Sub:'51关解锁'}</div><div class="cd-overlay" id="cd_barrage"></div></div>
       <div class="slot" id="slot_jump" onclick="if(player&&player.alive)triggerJump(player)"><span class="key">Space</span><div class="name">跃迁</div><div class="sub">越低障碍</div><div class="cd-overlay" id="cd_jump"></div></div>`;
   }
@@ -4899,6 +4922,7 @@ bindTouchPad('touchAimPad', 'aimJoy', 'aimKnob', true);
 document.getElementById('tBtnJump').addEventListener('touchstart', e => { if (layoutEditing) return; e.preventDefault(); e.stopPropagation(); if (player && player.alive && !paused) triggerJump(player); }, { passive: false });
 document.getElementById('tBtnReload').addEventListener('touchstart', e => { if (layoutEditing) return; e.preventDefault(); e.stopPropagation(); if (player && player.alive && !paused) startReload(player); }, { passive: false });
 document.getElementById('tBtnMissile').addEventListener('touchstart', e => { if (layoutEditing) return; e.preventDefault(); e.stopPropagation(); if (player && player.alive && !paused) triggerSkill1(player); }, { passive: false });
+document.getElementById('tBtnSkill3').addEventListener('touchstart', e => { if (layoutEditing) return; e.preventDefault(); e.stopPropagation(); if (player && player.alive && !paused) triggerSkill3(player); }, { passive: false });
 document.getElementById('tBtnBarrage').addEventListener('touchstart', e => {
   if (layoutEditing) return;
   e.preventDefault(); e.stopPropagation();
@@ -5063,6 +5087,7 @@ window.addEventListener('keydown', e => {
   if (k === 'r') startReload(player);
   if (k === ' ') { e.preventDefault(); triggerJump(player); }
   if (k === 'q' && player.role !== 'agent') triggerSkill1(player);
+  if (k === 'f' && player.role === 'zero') triggerSkill3(player);
   if (k === 'e' && player.role !== 'agent') triggerSkill2(player, mouse.wx, mouse.wy);
 });
 window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -5155,7 +5180,7 @@ function fireWeapon(u) {
   const enemyMutDmg = (u.team === 'red' && mut && mut.enemyDmgMult) ? mut.enemyDmgMult : 1;
   const aegisAllyMult = (u.aegisBuffTimer > 0 && u.aegisBuffMult > 1) ? u.aegisBuffMult : 1;
   const aegisSelfMult = (u.isPlayer && u.role === 'titan' && u.aegisTimer > 0) ? (1.20 + getTalentLv('tt_aegis') * 0.07) : 1;
-  const zeroOdDmgMult = zrUlt > 0 ? (1 + zrUlt * 0.08) : 1;
+  const zeroOdDmgMult = zrUlt > 0 ? (1 + zrUlt * 0.10) : 1;
   const redBaseDmg = (gameMode === 'endless' && levelCfg && levelCfg.enemyDmgScale)
     ? levelCfg.enemyDmgScale
     : (0.50 + levelCfg.lv * 0.0058);
@@ -5287,6 +5312,10 @@ function triggerSkill1(u) {
   else if (u.role === 'zero') triggerZeroRift(u);
 }
 
+function triggerSkill3(u) {
+  if (u.role === 'zero') triggerZeroDrones(u);
+}
+
 function triggerSkill2(u, tx, ty) {
   if (u.role === 'mech') triggerMechBarrage(u, tx, ty);
   else if (u.role === 'phantom') triggerEmpBomb(u, tx, ty);
@@ -5299,9 +5328,8 @@ function triggerZeroRift(u) {
   const tb = getTeamBuff(u.team), b = u.isPlayer ? getPlayerBonuses() : { dmg: 1, cd: 1 };
   const zrRift = u.isPlayer ? getTalentLv('zr_rift') : 0;
   u.missileCd = 6.5 * b.cd * (tb ? tb.cdMult : 1);
-  u.shield = u.maxShield;
+  u.shield = Math.min(u.maxShield, u.shield + u.maxShield * 0.35);
   u.stunTimer = 0;
-  u.zeroShieldTimer = 2.2;
   u.zeroCritTimer = 3.0;
 
   const ox = u.x, oy = u.y;
@@ -5344,11 +5372,33 @@ function triggerZeroRift(u) {
   }
   if (u.isPlayer) {
     Sound.play('jump', 0.36);
-    Sound.play('shieldFull', 0.32);
     if (settings.shake) cam.shake = Math.max(cam.shake, 6.5);
     showToast(zrRift > 0
-      ? `⚡ 时空裂隙！三段量子爆破 + 满盾70%减伤 + 暴击+${zrRift*10}%`
-      : '⚡ 时空裂隙！瞬移三段裂隙爆破 + 满盾70%量子减伤');
+      ? `⚡ 时空裂隙！三段震爆眩晕 + 回盾35% + 暴击+${zrRift*10}%`
+      : '⚡ 时空裂隙！瞬移三段裂隙震爆眩晕 + 回盾35%');
+  }
+}
+
+function triggerZeroDrones(u) {
+  if ((u.skill3Cd || 0) > 0) return;
+  const tb = getTeamBuff(u.team), b = u.isPlayer ? getPlayerBonuses() : { dmg: 1, cd: 1 };
+  const zrCore = u.isPlayer ? getTalentLv('zr_core') : 0;
+  u.skill3Cd = 10.0 * b.cd * (tb ? tb.cdMult : 1);
+  const dur = 6.5 + zrCore * 0.4;
+  u.zeroDronesTimer = Math.max(u.zeroDronesTimer || 0, dur);
+  u.zeroDroneFireCd = 0;
+  u.zeroShieldTimer = Math.max(u.zeroShieldTimer || 0, 2.5);
+  u.shield = Math.min(u.maxShield, u.shield + u.maxShield * 0.65);
+  u.stunTimer = 0;
+  killRings.push({ x: u.x, y: u.y, r: 12, maxR: 135, life: 0.46, maxLife: 0.46, color: '#22d3ee' });
+  killRings.push({ x: u.x, y: u.y, r: 8, maxR: 88, life: 0.36, maxLife: 0.36, color: '#fde047' });
+  spawnParticles(u.x, u.y, '#22d3ee', 20, 220);
+  spawnParticles(u.x, u.y, '#fde047', 12, 180);
+  if (u.isPlayer) {
+    Sound.play('shieldFull', 0.38);
+    Sound.play('taser', 0.25);
+    if (settings.shake) cam.shake = Math.max(cam.shake, 4.5);
+    showToast(`🛸 量子浮游炮 ×4 展开（${dur.toFixed(1)}s 自动齐射）+ 2.5s 70%量子壁垒 & 回盾65%！`);
   }
 }
 
@@ -5357,7 +5407,7 @@ function triggerZeroNova(u, tx, ty) {
   const tb = getTeamBuff(u.team), b = u.isPlayer ? getPlayerBonuses() : { dmg: 1, cd: 1 };
   const zrNova = u.isPlayer ? getTalentLv('zr_nova') : 0;
   const zrUlt = u.isPlayer ? getTalentLv('zr_ult') : 0;
-  u.barrageCd = 13.0 * b.cd * (tb ? tb.cdMult : 1);
+  u.barrageCd = 14.0 * b.cd * (tb ? tb.cdMult : 1);
 
   // 智能锁敌：优先锁定 BOSS 或最密集敌群，手机盲按也必中核心战场！
   let bestTarget = null, bestScore = -1e9;
@@ -5390,7 +5440,7 @@ function triggerZeroNova(u, tx, ty) {
   killRings.push({ x: tx, y: ty, r: 10, maxR: rad * 0.72, life: 0.45, maxLife: 0.45, color: '#fde047' });
 
   if (zrUlt > 0 && u.isPlayer) {
-    u.zeroOverdriveTimer = 5.0;
+    u.zeroOverdriveTimer = 4.5 + zrUlt * 0.5;
     u.reloadTimer = 0;
     u.ammo[u.weaponKey] = getUnitMag(u, u.weaponKey);
   }
@@ -5399,7 +5449,7 @@ function triggerZeroNova(u, tx, ty) {
     Sound.play('star3', 0.35);
     if (settings.shake) cam.shake = Math.max(cam.shake, 8.5);
     showWaveBanner('✦ 究极技能 · 终末超新星 ✦', zrUlt > 0
-      ? '黑洞坍缩 · 8道连锁裁决 · 全队狂暴共振 · 零号过载无限弹药！'
+      ? `黑洞坍缩 · 8道连锁裁决 · 全队狂暴共振 · ${(4.5 + zrUlt * 0.5).toFixed(1)}s 零号过载！`
       : '奇点黑洞坍缩 · 8道连锁裁决光束 · 超新星核爆 + 全队充盾增伤！', true);
   }
 }
@@ -5676,16 +5726,23 @@ function damageUnit(victim, dmg, killer, weaponName, opts = null) {
       const phUlt = getTalentLv('ph_ult');
       if (phUlt > 0 && victim.hp <= victim.maxHp * 0.40) dmg *= (1 + phUlt * 0.15);
     }
+    // 零号觉醒【零号支配】：对章节/无尽 BOSS 额外造成 15% 破核增伤
+    if (killer.role === 'zero' && victim.isBoss) {
+      dmg *= 1.15;
+    }
     const pb = getPlayerBonuses();
     const extraCrit = (killer.role === 'agent' && killer.overdriveTimer > 0)
       ? (getTalentLv('ag_ult') * 0.04)
       : ((killer.role === 'zero' && killer.zeroCritTimer > 0) ? (getTalentLv('zr_rift') * 0.10) : 0);
+    const extraCritMult = (killer.role === 'zero' && killer.zeroOverdriveTimer > 0)
+      ? (getTalentLv('zr_ult') * 0.12)
+      : 0;
     const critChance = Math.min(0.95, pb.critChance + extraCrit);
     const forceCrit = !!(opts && opts.forceCrit);
     const bigHit = dmg >= 62;
     if (forceCrit || Math.random() < critChance) {
       isCrit = true;
-      dmg *= pb.critMult;
+      dmg *= (pb.critMult + extraCritMult);
     } else if (bigHit) {
       isCrit = true;
     }
@@ -5792,20 +5849,14 @@ function damageUnit(victim, dmg, killer, weaponName, opts = null) {
           killer.overdriveTimer = 5.0;
         }
       }
-      // 幽影特勤【处决协议】：击杀立即大幅缩减双技能冷却！
+      // 幽影特勤【处决协议】：击杀瞬间自动回满弹匣并进入 3 秒高速追猎（不缩减技能 CD）
       if (killer.role === 'phantom') {
         const phUlt = getTalentLv('ph_ult');
         if (phUlt > 0) {
-          const keep = Math.max(0.1, 1 - phUlt * 0.14);
-          killer.missileCd = (killer.missileCd || 0) * keep;
-          killer.barrageCd = (killer.barrageCd || 0) * keep;
+          killer.phHuntTimer = 3.0;
+          killer.reloadTimer = 0;
+          killer.ammo[killer.weaponKey] = getUnitMag(killer, killer.weaponKey);
         }
-      }
-      // 零号觉醒【零号支配】：每次击杀立即缩减双技能冷却（1.0s + 纪元主宰*0.35s）！
-      if (killer.role === 'zero') {
-        const cdCut = 1.0 + getTalentLv('zr_ult') * 0.35;
-        killer.missileCd = Math.max(0, (killer.missileCd || 0) - cdCut);
-        killer.barrageCd = Math.max(0, (killer.barrageCd || 0) - cdCut);
       }
       if (healSh > 0) {
         killer.shield = Math.min(killer.maxShield, killer.shield + killer.maxShield * healSh);
@@ -6264,16 +6315,59 @@ function update(dt) {
     u.muzzleFlash = Math.max(0, u.muzzleFlash - dt);
     u.invulnTimer = Math.max(0, (u.invulnTimer || 0) - dt);
     u.hitFlash = Math.max(0, (u.hitFlash || 0) - dt);
-    if (u.role !== 'agent') { u.missileCd = Math.max(0, (u.missileCd || 0) - dt); u.barrageCd = Math.max(0, (u.barrageCd || 0) - dt); }
+    if (u.role !== 'agent') { u.missileCd = Math.max(0, (u.missileCd || 0) - dt); u.skill3Cd = Math.max(0, (u.skill3Cd || 0) - dt); u.barrageCd = Math.max(0, (u.barrageCd || 0) - dt); }
     u.stealthTimer = Math.max(0, (u.stealthTimer || 0) - dt);
     u.aegisTimer = Math.max(0, (u.aegisTimer || 0) - dt);
     u.aegisReflectCd = Math.max(0, (u.aegisReflectCd || 0) - dt);
     u.zeroShieldTimer = Math.max(0, (u.zeroShieldTimer || 0) - dt);
     u.zeroCritTimer = Math.max(0, (u.zeroCritTimer || 0) - dt);
     u.zeroOverdriveTimer = Math.max(0, (u.zeroOverdriveTimer || 0) - dt);
+    u.zeroDronesTimer = Math.max(0, (u.zeroDronesTimer || 0) - dt);
+    u.zeroDroneFireCd = Math.max(0, (u.zeroDroneFireCd || 0) - dt);
     u.rollArmorTimer = Math.max(0, (u.rollArmorTimer || 0) - dt);
     u.overdriveTimer = Math.max(0, (u.overdriveTimer || 0) - dt);
     u.ambushTimer = Math.max(0, (u.ambushTimer || 0) - dt);
+    u.phHuntTimer = Math.max(0, (u.phHuntTimer || 0) - dt);
+    if (u.zeroDronesTimer > 0 && u.zeroDroneFireCd <= 0) {
+      u.zeroDroneFireCd = 0.28;
+      const tbD = getTeamBuff(u.team), pbD = u.isPlayer ? getPlayerBonuses() : { dmg: 1 };
+      const zrCoreD = u.isPlayer ? getTalentLv('zr_core') : 0;
+      const droneDmg = 44 * pbD.dmg * (tbD ? tbD.dmgMult : 1) * (1 + zrCoreD * 0.12);
+      const tSec = performance.now() * 0.001;
+      const orbitR = u.radius + 26;
+      const cands = [];
+      for (const en of units) {
+        if (!en.alive || en.team === u.team) continue;
+        const d = Math.hypot(en.x - u.x, en.y - u.y);
+        if (d <= 520) cands.push({ en, d });
+      }
+      cands.sort((a, b) => (b.en.isBoss ? 1 : 0) - (a.en.isBoss ? 1 : 0) || a.d - b.d);
+      const firedCount = Math.min(4, cands.length);
+      for (let k = 0; k < firedCount; k++) {
+        const en = cands[k].en;
+        const ang = tSec * 3.4 + (k * Math.PI / 2);
+        const dx0 = u.x + Math.cos(ang) * orbitR;
+        const dy0 = u.y + Math.sin(ang) * orbitR;
+        lightningArcs.push({
+          x1: dx0, y1: dy0, x2: en.x, y2: en.y, life: 0.13, isPlayer: !!u.isPlayer, primary: k === 0,
+          color: k % 2 === 0 ? 'rgba(34,211,238,0.96)' : 'rgba(253,224,71,0.95)'
+        });
+        spawnParticles(en.x, en.y, '#22d3ee', 4, 130);
+        const shBonus = en.shield > 0 ? 1.30 : 1;
+        damageUnit(en, droneDmg * shBonus, u, '量子浮游炮', { skipThorns: true });
+      }
+      if (firedCount === 0 && mapObj && mapObj.phase === 'active' && Math.hypot(mapObj.x - u.x, mapObj.y - u.y) <= 520) {
+        for (let k = 0; k < 2; k++) {
+          const ang = tSec * 3.4 + k * Math.PI;
+          lightningArcs.push({
+            x1: u.x + Math.cos(ang) * orbitR, y1: u.y + Math.sin(ang) * orbitR,
+            x2: mapObj.x, y2: mapObj.y, life: 0.13, isPlayer: !!u.isPlayer, primary: k === 0,
+            color: 'rgba(34,211,238,0.95)'
+          });
+        }
+        damageCore(droneDmg * 1.4, u);
+      }
+    }
     u.thornsCd = Math.max(0, (u.thornsCd || 0) - dt);
     u.armorBreakTimer = Math.max(0, (u.armorBreakTimer || 0) - dt);
     if (u.armorBreakTimer <= 0) u.armorBreakMult = 1;
@@ -6378,10 +6472,11 @@ function update(dt) {
         const tbSpd = getTeamBuff(u.team);
         const agCoreAir = (u.role === 'agent' && u.jumpZ > 0) ? (1.18 + getTalentLv('ag_core') * 0.08) : (u.jumpZ > 0 ? 1.18 : 1);
         const agUltSpd = (u.role === 'agent' && u.overdriveTimer > 0) ? (1 + getTalentLv('ag_ult') * 0.04) : 1;
+        const phHuntSpd = (u.role === 'phantom' && u.phHuntTimer > 0) ? (1 + getTalentLv('ph_ult') * 0.05) : 1;
         const ttCoreSpd = (u.role === 'titan' && u.shield > 0) ? (1 + getTalentLv('tt_core') * 0.03) : 1;
         const aegisSpd = (u.role === 'titan' && u.aegisTimer > 0) ? 1.12 : 1;
         const zeroOdSpd = (u.role === 'zero' && u.zeroOverdriveTimer > 0) ? 1.25 : 1;
-        const spd = (u.stunTimer > 0 ? u.speed * 0.5 : u.speed) * agCoreAir * agUltSpd * ttCoreSpd * aegisSpd * zeroOdSpd * (u.stealthTimer > 0 ? 1.32 : 1) * (tbSpd ? tbSpd.speedMult : 1);
+        const spd = (u.stunTimer > 0 ? u.speed * 0.5 : u.speed) * agCoreAir * agUltSpd * phHuntSpd * ttCoreSpd * aegisSpd * zeroOdSpd * (u.stealthTimer > 0 ? 1.32 : 1) * (tbSpd ? tbSpd.speedMult : 1);
         u.x += (mx/l) * Math.min(1, l) * spd * dt;
         u.y += (my/l) * Math.min(1, l) * spd * dt;
       }
@@ -6734,6 +6829,11 @@ function update(dt) {
       const curW = WEAPONS[player.weaponKey];
       if (el && curW) el.textContent = player.reloadTimer > 0 ? '换弹...' : `${player.ammo[player.weaponKey]}/${getUnitMag(player, player.weaponKey)}`;
       setCd('missile', player.missileCd); setCd('barrage', player.barrageCd);
+      if (player.role === 'zero') {
+        setCd('skill3', player.skill3Cd || 0);
+        const t3 = document.getElementById('tCdSkill3');
+        if (t3) t3.textContent = (player.skill3Cd || 0) > 0.05 ? player.skill3Cd.toFixed(1) + 's' : '';
+      }
       document.getElementById('tCdMissile').textContent = player.missileCd > 0.05 ? player.missileCd.toFixed(1)+'s' : '';
       document.getElementById('tCdBarrage').textContent = player.barrageCd > 0.05 ? player.barrageCd.toFixed(1)+'s' : '';
     }
@@ -7141,6 +7241,29 @@ function draw() {
     if (u.zeroOverdriveTimer > 0) {
       ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.8;
       ctx.beginPath(); ctx.arc(0, 0, u.radius + 18 + Math.sin(nowSec * 16) * 2.5, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (u.zeroDronesTimer > 0) {
+      // 4 枚高速公转青金量子浮游炮阵！
+      const orbitR = u.radius + 26;
+      ctx.save();
+      ctx.rotate(-u.angle); // 取消机身朝向，使浮游炮按世界坐标稳定公转并与激光发射点完全对齐
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.32)'; ctx.lineWidth = 1.4;
+      ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.arc(0, 0, orbitR, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      for (let k = 0; k < 4; k++) {
+        const ang = nowSec * 3.4 + (k * Math.PI / 2);
+        const fx = Math.cos(ang) * orbitR, fy = Math.sin(ang) * orbitR;
+        ctx.save(); ctx.translate(fx, fy); ctx.rotate(ang + Math.PI / 2);
+        ctx.fillStyle = '#0f172a'; ctx.strokeStyle = k % 2 === 0 ? '#22d3ee' : '#fde047'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -8); ctx.lineTo(5.5, 0); ctx.lineTo(0, 8); ctx.lineTo(-5.5, 0); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(0, 0, 2.4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
     }
     if (u.role === 'zero') {
       // 隐藏毕业角色【零号觉醒】：黑曜白金机甲 + 双翼浮游光翼 + 旋转零号星核 + 双星光矛
