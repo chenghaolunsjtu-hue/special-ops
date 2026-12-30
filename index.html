@@ -294,7 +294,7 @@
 
   /* 角色专精天赋树（横向3阶树，完美适配手机横屏） */
   .talent-wrap { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
-  .talent-role-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .talent-role-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
   .talent-role-btn {
     padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(148,163,184,0.26);
     background: rgba(15,23,42,0.82); color: #cbd5e1; cursor: pointer; text-align: left;
@@ -392,7 +392,7 @@
   .em-badge .em-lv { font-size: 10px; font-weight: 800; color: #fde047; }
   .em-badge .em-nm { font-size: 10px; color: #e2e8f0; margin-top: 1px; }
 
-  .endless-role-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .endless-role-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
   .erole-card {
     padding: 6px 8px; border-radius: 8px; border: 1.5px solid rgba(148, 163, 184, 0.28);
     background: rgba(15, 23, 42, 0.82); cursor: pointer; transition: all 0.14s;
@@ -1145,6 +1145,26 @@
   .class-card.titan .tag { background: rgba(234,179,8,0.22); color: #fde047; }
   .class-card.phantom.selected { border-color: #c084fc; background: rgba(88,28,135,0.28); }
   .class-card.titan.selected { border-color: #fbbf24; background: rgba(120,53,15,0.3); }
+  .class-card.zero {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(15,23,42,0.92), rgba(8,47,73,0.72), rgba(113,63,18,0.42));
+    border: 1.5px solid rgba(56,189,248,0.52);
+    box-shadow: 0 0 18px rgba(34,211,238,0.16);
+  }
+  .class-card.zero h3 { color: #fef08a; }
+  .class-card.zero .tag { background: linear-gradient(90deg, rgba(34,211,238,0.28), rgba(251,191,36,0.28)); color: #fef08a; border: 1px solid rgba(253,224,71,0.45); }
+  .class-card.zero.selected { border-color: #fde047; box-shadow: 0 0 24px rgba(253,224,71,0.32), inset 0 0 16px rgba(34,211,238,0.22); background: linear-gradient(135deg, rgba(8,47,73,0.88), rgba(120,53,15,0.52)); }
+  .class-card.zero ul { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; }
+  .clear-crown-badge {
+    display: none; align-items: center; gap: 5px;
+    padding: 3px 10px; border-radius: 99px; font-size: 10.5px; font-weight: 800; letter-spacing: 0.6px;
+    color: #fef08a; background: linear-gradient(90deg, rgba(14,116,144,0.52), rgba(180,83,9,0.58));
+    border: 1px solid rgba(253,224,71,0.7); box-shadow: 0 0 16px rgba(251,191,36,0.28);
+    margin-bottom: 6px; width: fit-content;
+  }
+  .clear-crown-badge.show { display: inline-flex; }
+  .upg-badge.overclock { background: linear-gradient(90deg, #22d3ee, #fbbf24); color: #0f172a; font-weight: 900; }
+  .card-item.overclock-tier { border-color: rgba(34,211,238,0.68); box-shadow: inset 0 0 14px rgba(34,211,238,0.12); }
 
   @media (max-height: 540px), (max-width: 960px) {
     #stageInfoPill { left: 110px; top: 8px; padding: 3px 8px; border-radius: 6px; max-width: 136px; }
@@ -1154,6 +1174,7 @@
     .class-grid.four .class-card { padding: 7px 9px; }
     .class-grid.four .class-card h3 { font-size: 12px; margin-bottom: 3px; }
     .class-grid.four .class-card ul { font-size: 9.5px; line-height: 1.4; }
+    .talent-role-bar, .endless-role-row { grid-template-columns: repeat(5, 1fr); gap: 4px; }
   }
 </style>
 </head>
@@ -1175,6 +1196,7 @@
     <div class="aaa-left">
       <div class="aaa-brand">
         <div class="badge-top">ARK PROTOCOL // 2089 · 15 VS 15</div>
+        <div class="clear-crown-badge" id="mmClearBadge">👑 零号终结者 · 全百关制霸（全角色+10%攻盾）</div>
         <div class="game-logo">特战行动</div>
         <div class="title-accent"></div>
         <div class="game-en">SPECIAL OPS : PROTOCOL ZERO</div>
@@ -1277,6 +1299,10 @@
         <h3>泰坦领主 <span class="tag" id="briefTitanTag">第76关解锁</span></h3>
         <ul id="briefTitanWeapons"></ul>
       </div>
+      <div class="class-card zero" id="cardZero" onclick="pickBriefClass('zero')">
+        <h3>👑 零号觉醒 · PROTOCOL ZERO <span class="tag" id="briefZeroTag">通关第100关解锁</span></h3>
+        <ul id="briefZeroWeapons"></ul>
+      </div>
     </div>
     <button class="btn-primary" onclick="launchSelectedLevel()">投入 15 v 15 战场</button>
   </div>
@@ -1312,7 +1338,7 @@
   <div class="panel-box">
     <div class="panel-head" style="flex-wrap:wrap;gap:6px;">
       <div class="growth-tabs">
-        <button class="growth-tab active" id="tabArmory" onclick="switchGrowthTab('armory')">⚙ 军械强化 <span style="font-size:10px;opacity:0.8;">Lv.20</span></button>
+        <button class="growth-tab active" id="tabArmory" onclick="switchGrowthTab('armory')">⚙ 军械强化 <span id="tabArmoryLv" style="font-size:10px;opacity:0.85;">Lv.20</span></button>
         <button class="growth-tab" id="tabTalents" onclick="switchGrowthTab('talents')">🌟 角色天赋树 <span class="sp-dot" id="tabSpBadge" style="display:none;">0</span></button>
       </div>
       <div style="display:flex;align-items:center;gap:8px;">
@@ -1322,14 +1348,14 @@
     </div>
 
     <div id="paneArmory" style="display:flex;flex-direction:column;gap:7px;">
-      <div style="font-size:11px;color:#94a3b8;">8 项全军械通用属性最高可升至 <b style="color:#fde047;">Lv.20（11-20级为黄金进阶）</b>，对全部 4 个角色永久生效。</div>
+      <div id="armorySubNote" style="font-size:11px;color:#94a3b8;">8 项全军械通用属性最高可升至 <b style="color:#fde047;">Lv.20（11-20级为黄金进阶）</b>，通关第 100 关解禁 <b style="color:#67e8f9;">Lv.25 零号超限</b>！</div>
       <div class="grid-2" id="upgradeGrid"></div>
       <div style="font-size:10.5px;color:#cbd5e1;background:rgba(15,23,42,0.7);padding:6px 10px;border-radius:8px;" id="unlockRoadmap"></div>
     </div>
 
     <div id="paneTalents" class="talent-wrap" style="display:none;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-        <div style="font-size:11px;color:#94a3b8;">初始 <b style="color:#38bdf8;">1 点</b> + 每通关 3 关 <b style="color:#38bdf8;">+1 点</b> + 章节 BOSS <b style="color:#fde047;">+2 点</b> + 每累计 30★ <b style="color:#34d399;">+1 点</b>（全满最高 52 点 · 支持随时免费重置构筑流派）</div>
+        <div style="font-size:11px;color:#94a3b8;">初始 <b style="color:#38bdf8;">1 点</b> + 每 3 关 <b style="color:#38bdf8;">+1</b> + BOSS <b style="color:#fde047;">+2</b> + 每 30★ <b style="color:#34d399;">+1</b> + 通关百关 <b style="color:#67e8f9;">+8</b> + 300★ <b style="color:#fde047;">+4</b>（最高 64 点 · 随时免费重置）</div>
         <div style="display:flex;gap:6px;">
           <button class="btn-sm" style="font-size:11px;padding:3px 8px;" onclick="resetClassTalents(selectedTalentRole)">↺ 重置当前角色</button>
           <button class="btn-sm" style="font-size:11px;padding:3px 8px;border-color:rgba(251,191,36,0.5);color:#fde047;" onclick="resetAllTalents()">↺ 重置全部职业</button>
@@ -1617,6 +1643,7 @@
     <button id="rsMech" onclick="selectNextRole('mech')">战术机甲</button>
     <button id="rsPhantom" onclick="selectNextRole('phantom')">幽影特勤</button>
     <button id="rsTitan" onclick="selectNextRole('titan')">泰坦领主</button>
+    <button id="rsZero" onclick="selectNextRole('zero')" style="border-color:rgba(253,224,71,0.55);color:#fef08a;">👑 零号觉醒</button>
   </div>
 </div>
 
@@ -1798,10 +1825,11 @@ const UNLOCKS = {
   mech: 36,      // 第36关（第2章中）：战术机甲（双联机枪+追踪导弹）
   barrage: 51,   // 第51关（第3章初）：集群轰炸
   phantom: 61,   // 第61关（第3章中）：新角色 · 幽影特勤（轨道穿云狙+量子闪现+脉冲震爆）
-  titan: 76      // 第76关（第4章初）：新角色 · 泰坦领主（等离子重炮+能量穹顶+天基激光）
+  titan: 76,     // 第76关（第4章初）：新角色 · 泰坦领主（等离子重炮+能量穹顶+天基激光）
+  zero: 101      // 通关第100关解锁：隐藏究极角色 · 零号觉醒（双星光矛+时空裂隙+究极技·终末超新星）
 };
-const ALL_ROLES = ['agent', 'mech', 'phantom', 'titan'];
-const ROLE_NAMES = { agent: '特工', mech: '战术机甲', phantom: '幽影特勤', titan: '泰坦领主' };
+const ALL_ROLES = ['agent', 'mech', 'phantom', 'titan', 'zero'];
+const ROLE_NAMES = { agent: '特工', mech: '战术机甲', phantom: '幽影特勤', titan: '泰坦领主', zero: '零号觉醒' };
 
 const CHAPTERS = [
   {
@@ -1863,7 +1891,8 @@ const ENDING_CUTSCENE = [
   { bg: 'dawn', speaker: '试验军团领队 · 镜像晨星', text: '“强制指令解除了……头盔里的干扰消失了。谢谢你，另一边的‘我’。”' },
   { bg: 'dawn', speaker: '特战组长 · 晨星（你）', text: '“蓝队、红队，全体收枪。从今天起，没有实验样本，也没有无限重启的战场。”' },
   { bg: 'dawn', speaker: '特战行动 · 终章完结', text: '朝阳重新照亮荒野草地。两支 15 人小队并肩走出营地大门，真正的特战行动——圆满胜利！（感谢通关 100 关！）' },
-  { bg: 'dawn', speaker: '🏆 制作人员名单 · CREDITS', text: '联合制作人：咬金爸 · 小奥 —— 感谢每一位指挥官的热爱与并肩作战！敬请挑战【无尽协议】刷新巅峰纪录！' }
+  { bg: 'core', speaker: '👑 终局毕业奖励解锁', text: '零号核心已为你重构！永久解锁隐藏究极角色【零号觉醒（究极技·终末超新星）】、军械 Lv.25 超限突破、「零号终结者」全角色光环、+8 毕业天赋点与 +1500 TP 大赏！' },
+  { bg: 'dawn', speaker: '🏆 制作人员名单 · CREDITS', text: '联合制作人：咬金爸 · 小奥 —— 感谢每一位指挥官的热爱与并肩作战！快携【零号觉醒】征战【无尽协议】刷新巅峰纪录！' }
 ];
 
 function getChapterByLevel(lv) {
@@ -1894,7 +1923,8 @@ function makeFreshTalents() {
     ag_core: 0, ag_vamp: 0, ag_arms: 0, ag_ult: 0,
     mc_core: 0, mc_salvo: 0, mc_gatling: 0, mc_ult: 0,
     ph_core: 0, ph_shadow: 0, ph_emp: 0, ph_ult: 0,
-    tt_core: 0, tt_aegis: 0, tt_plasma: 0, tt_ult: 0
+    tt_core: 0, tt_aegis: 0, tt_plasma: 0, tt_ult: 0,
+    zr_core: 0, zr_rift: 0, zr_nova: 0, zr_ult: 0
   };
 }
 
@@ -2081,7 +2111,7 @@ function loadStorage() {
           allSaves = merged;
           for (let i = 0; i < 3; i++) enforceTalentBudget(allSaves[i], i === activeSlot, false);
           saveLocalSaves();
-          if (toUpload.length > 0 && window.CloudSync && (window.CloudSync.schemaVersion || 1) >= 4) {
+          if (toUpload.length > 0 && window.CloudSync && (window.CloudSync.schemaVersion || 1) >= 5) {
             for (const idx of toUpload) {
               window.CloudSync.saveSlot(idx, allSaves[idx], false).catch(() => {});
             }
@@ -2120,7 +2150,7 @@ function persistStorage(promptSignIn = false) {
   s.updatedAt = new Date().toLocaleString('zh-CN', { hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
   saveLocalSaves();
   if (window.CloudSync && cloudUser) {
-    if ((window.CloudSync.schemaVersion || 1) < 4) {
+    if ((window.CloudSync.schemaVersion || 1) < 5) {
       showToast('检测到旧版缓存，请刷新页面以完成最新存档同步');
       return;
     }
@@ -2215,7 +2245,26 @@ function importSaveCode() {
 
 function getSave() { return allSaves[activeSlot]; }
 
+function isClearedCampaign(save) {
+  const s = save || getSave();
+  return !!(s && s.stars && Number(s.stars[100] || 0) > 0);
+}
+
+function getTotalStarsCount(save) {
+  const s = save || getSave();
+  return Object.values((s && s.stars) || {}).reduce((a, b) => a + (Number(b) || 0), 0);
+}
+
+function isAll300Stars(save) {
+  return getTotalStarsCount(save) >= 300;
+}
+
+function getUpgradeMaxLv(save) {
+  return isClearedCampaign(save) ? 25 : 20;
+}
+
 function isUnlocked(itemKey) {
+  if (itemKey === 'zero') return isClearedCampaign();
   return getSave().maxUnlocked >= UNLOCKS[itemKey];
 }
 
@@ -2234,18 +2283,36 @@ function openScreen(id) {
 
 function updateMainMenu() {
   const s = getSave();
+  // 老存档若此前已通关第100关，自动补发一次 1500 TP 通关大赏！
+  if (isClearedCampaign(s) && !s.seenCutscenes.clearBonus100) {
+    s.seenCutscenes.clearBonus100 = true;
+    s.tp += 1500;
+    persistStorage();
+    setTimeout(() => showToast('👑 检测到已通关第100关！已补发毕业大礼：解锁【零号觉醒】、Lv.25超限、+8天赋点与 +1500 TP！', 5200), 400);
+  }
   const ch = getChapterByLevel(s.currentLevel);
-  const totalStars = Object.values(s.stars).reduce((a, b) => a + b, 0);
+  const totalStars = getTotalStarsCount(s);
   const availSp = getAvailableTalentPoints(s);
   const er = s.endless || makeFreshEndless();
+  const cleared = isClearedCampaign(s);
+  const full300 = totalStars >= 300;
+  const crownEl = document.getElementById('mmClearBadge');
+  if (crownEl) {
+    crownEl.classList.toggle('show', cleared);
+    if (cleared) {
+      crownEl.textContent = full300
+        ? '🌌 300★ 满星传奇指挥官（全角色+15%攻盾 · 零号觉醒已解禁）'
+        : '👑 零号终结者 · 全百关制霸（全角色+10%攻盾 · 军械Lv.25超限）';
+    }
+  }
   document.getElementById('mmSlotName').textContent = `槽位 ${activeSlot + 1}`;
-  document.getElementById('mmProgress').textContent = `第${ch.id}章 第${s.currentLevel}关`;
+  document.getElementById('mmProgress').textContent = cleared ? '👑 全100关已通关' : `第${ch.id}章 第${s.currentLevel}关`;
   document.getElementById('mmTp').textContent = `${s.tp} TP`;
-  document.getElementById('mmStartSub').textContent = s.exists ? `继续第 ${s.currentLevel} 关` : '开启第 1 章战役';
+  document.getElementById('mmStartSub').textContent = cleared ? '重温百关 · 冲刺300★' : (s.exists ? `继续第 ${s.currentLevel} 关` : '开启第 1 章战役');
   document.getElementById('mmStarCount').textContent = `${totalStars}/300 ★`;
   document.getElementById('mmUpgTp').textContent = availSp > 0 ? `${s.tp} TP · 🌟${availSp}点` : `${s.tp} TP`;
   const mmEnd = document.getElementById('mmEndlessSub');
-  if (mmEnd) mmEnd.textContent = er.bestWave > 0 ? `最高 第${er.bestWave}波 · ${er.bestScore}分` : '递增波次 · 挑战极限';
+  if (mmEnd) mmEnd.textContent = er.bestWave > 0 ? `最高 第${er.bestWave}波 · ${er.bestScore}分` : (cleared ? '携零号觉醒 · 挑战极限' : '递增波次 · 挑战极限');
 }
 
 function onMainStart() {
@@ -2294,6 +2361,7 @@ function renderCampaign() {
     else if (lv === UNLOCKS.barrage) unlockNote = '解锁轰炸';
     else if (lv === UNLOCKS.phantom) unlockNote = '解锁幽影特勤';
     else if (lv === UNLOCKS.titan) unlockNote = '解锁泰坦领主';
+    else if (lv === 100) unlockNote = '通关解锁零号觉醒';
     html += `<div class="${cls.join(' ')}" onclick="${unlocked ? `openLevelBrief(${lv})` : `showToast('通关第 ${lv-1} 关解锁')`}">
       <div class="ln">第 ${lv} 关</div>
       <div class="ls">${starStr}</div>
@@ -2338,7 +2406,7 @@ function showBriefModal(lv) {
     <li>▸ <b>战术跳跃</b>：跃过地图低矮障碍</li>`;
 
   const hasMech = isUnlocked('mech'), hasBar = isUnlocked('barrage');
-  const hasPhantom = isUnlocked('phantom'), hasTitan = isUnlocked('titan');
+  const hasPhantom = isUnlocked('phantom'), hasTitan = isUnlocked('titan'), hasZero = isUnlocked('zero');
 
   document.getElementById('briefMechTag').textContent = hasMech ? '已解锁 · 重装' : '第36关解锁';
   document.getElementById('briefMechWeapons').innerHTML = `
@@ -2359,9 +2427,17 @@ function showBriefModal(lv) {
     <li class="${hasTitan ? '' : 'dim'}">▸ <b>天基轨道激光</b>：${hasTitan ? '智能锁敌·卫星追踪·引力聚怪核爆' : '第76关解锁'}</li>
     <li class="${hasTitan ? '' : 'dim'}">▸ <b>泰坦霸体</b>：${hasTitan ? '常驻15%重甲减伤·受控时长减半' : '第76关解锁'}</li>`;
 
+  document.getElementById('briefZeroTag').textContent = hasZero ? '已解锁 · 通关毕业神将' : '🔒 通关第100关解锁';
+  document.getElementById('briefZeroWeapons').innerHTML = `
+    <li class="${hasZero ? '' : 'dim'}">▸ <b>零号双星光矛</b>：${hasZero ? '双发高速贯穿量子光矛+命中爆裂破盾' : '通关第100关解锁'}</li>
+    <li class="${hasZero ? '' : 'dim'}">▸ <b>时空裂隙(Q)</b>：${hasZero ? '长距瞬移三段裂隙爆破+满盾70%量子减伤' : '通关第100关解锁'}</li>
+    <li class="${hasZero ? '' : 'dim'}">▸ <b>究极技·终末超新星(E)</b>：${hasZero ? '黑洞引力坍缩+8道连锁光束+超新星核爆+全队狂暴' : '通关第100关解锁'}</li>
+    <li class="${hasZero ? '' : 'dim'}">▸ <b>零号支配</b>：${hasZero ? '常驻18%减伤+抗控+每次击杀双技能减1秒CD' : '通关第100关解锁'}</li>`;
+
   document.getElementById('cardMech').classList.toggle('locked', !hasMech);
   document.getElementById('cardPhantom').classList.toggle('locked', !hasPhantom);
   document.getElementById('cardTitan').classList.toggle('locked', !hasTitan);
+  document.getElementById('cardZero').classList.toggle('locked', !hasZero);
 
   // 自动延续上一关选择的角色！
   pickBriefClass(getPreferredRole(), true);
@@ -2370,7 +2446,11 @@ function showBriefModal(lv) {
 
 function pickBriefClass(role, silent = false) {
   if (!isRoleUnlocked(role)) {
-    if (!silent) showToast(`通关第 ${UNLOCKS[role] - 1} 关（进入第 ${UNLOCKS[role]} 关）解锁【${ROLE_NAMES[role]}】！`);
+    if (!silent) {
+      showToast(role === 'zero'
+        ? '👑 通关第 100 关击败「总控AI · 零号原体」即可解锁隐藏究极角色【零号觉醒】！'
+        : `通关第 ${UNLOCKS[role] - 1} 关（进入第 ${UNLOCKS[role]} 关）解锁【${ROLE_NAMES[role]}】！`);
+    }
     return;
   }
   chosenStartClass = role;
@@ -2381,6 +2461,7 @@ function pickBriefClass(role, silent = false) {
   document.getElementById('cardMech').classList.toggle('selected', role === 'mech');
   document.getElementById('cardPhantom').classList.toggle('selected', role === 'phantom');
   document.getElementById('cardTitan').classList.toggle('selected', role === 'titan');
+  document.getElementById('cardZero').classList.toggle('selected', role === 'zero');
 }
 
 function launchSelectedLevel() {
@@ -2672,7 +2753,9 @@ function openEndlessScreen() {
 
 function pickEndlessRole(role) {
   if (!isRoleUnlocked(role)) {
-    showToast(`战役推进至第 ${UNLOCKS[role]} 关即可解锁【${ROLE_NAMES[role]}】！`);
+    showToast(role === 'zero'
+      ? '👑 通关战役第 100 关击败「零号原体」即可解锁隐藏神将【零号觉醒】！'
+      : `战役推进至第 ${UNLOCKS[role]} 关即可解锁【${ROLE_NAMES[role]}】！`);
     return;
   }
   Sound.play('ui', 0.18);
@@ -2723,8 +2806,9 @@ function renderEndlessLobby() {
     const unlocked = isRoleUnlocked(r.id);
     const sel = chosenStartClass === r.id;
     const pts = getSpentTalentPoints(s, r.id);
+    const lockTxt = r.clearRequired ? '🔒通关100关' : `🔒${r.unlockLv}关`;
     return `<div class="erole-card ${sel ? 'selected' : ''} ${unlocked ? '' : 'locked'}" onclick="pickEndlessRole('${r.id}')">
-      <div class="erc-t"><span>${r.icon} ${r.name}</span><span style="color:${unlocked ? r.color : '#94a3b8'};font-size:10px;">${unlocked ? (sel ? '✓ 出战' : `天赋 ${pts}/20`) : `🔒${r.unlockLv}关`}</span></div>
+      <div class="erc-t"><span>${r.icon} ${r.name}</span><span style="color:${unlocked ? r.color : '#94a3b8'};font-size:10px;">${unlocked ? (sel ? '✓ 出战' : `天赋 ${pts}/20`) : lockTxt}</span></div>
       <div class="erc-s">${r.title}</div>
     </div>`;
   }).join('');
@@ -3038,56 +3122,59 @@ const UPGRADE_MAX_LV = 20;
 const UPGRADE_DEFS = [
   {
     key: 'hp', name: '🛡 纳米装甲强化', baseCost: 40,
-    desc: '全角色生命上限（1-10级 +12%/级，11-20进阶 +8%/级）',
+    desc: '全角色生命上限（1-10级 +12%/级，进阶与超限 +8%/级）',
     curText: lv => `生命上限 +${Math.round((lv <= 10 ? lv * 12 : 120 + (lv - 10) * 8))}%`
   },
   {
     key: 'shield', name: '⚡ 偏导护盾矩阵', baseCost: 40,
-    desc: '护盾上限与脱战充能速度（1-10级 +12%/级，进阶 +8%/级）',
+    desc: '护盾上限与脱战充能速度（1-10级 +12%/级，进阶与超限 +8%/级）',
     curText: lv => `护盾与充能 +${Math.round((lv <= 10 ? lv * 12 : 120 + (lv - 10) * 8))}%`
   },
   {
     key: 'dmg', name: '🔥 高能弹药增幅', baseCost: 50,
-    desc: '全武器、导弹、激光与技能伤害（1-10级 +10%/级，进阶 +6%/级）',
+    desc: '全武器、导弹、激光与技能伤害（1-10级 +10%/级，进阶与超限 +6%/级）',
     curText: lv => `全伤害 +${Math.round((lv <= 10 ? lv * 10 : 100 + (lv - 10) * 6))}%`
   },
   {
     key: 'cd', name: '⏱ 神经战术冷却', baseCost: 45,
-    desc: '缩短跳跃、闪现、护盾、导弹与大招冷却（最高 -72%）',
+    desc: '缩短跳跃、闪现、护盾、导弹与大招冷却（超限最高 -78%）',
     curText: lv => `技能冷却 -${Math.round((lv <= 10 ? lv * 6 : 60 + (lv - 10) * 1.2) * 10) / 10}%`
   },
   {
     key: 'crit', name: '💥 致命弱点核心', baseCost: 50,
-    desc: '每级暴击率 +2%、暴击伤害 +4%（满级 62%暴击 / 215%暴伤）',
+    desc: '每级暴击率 +2%、暴击伤害 +4%（超限满级 72%暴击 / 235%暴伤）',
     curText: lv => `暴击率 ${22 + lv * 2}% · 暴伤 ${135 + lv * 4}%`
   },
   {
     key: 'speed', name: '👟 动力外骨骼', baseCost: 45,
-    desc: '每级提升移动速度 +2%，走位拉扯与追击更灵活（最高 +40%）',
+    desc: '每级提升移动速度 +2%，走位拉扯与追击更灵活（超限最高 +50%）',
     curText: lv => `移动速度 +${lv * 2}%`
   },
   {
     key: 'reload', name: '🔋 磁轨快装弹仓', baseCost: 45,
-    desc: '每级换弹耗时 -3%（最高-60%）、全武器弹匣容量 +6%（最高+120%）',
+    desc: '每级换弹耗时 -3%（超限-75%）、全武器弹匣容量 +6%（超限+150%）',
     curText: lv => `换弹 -${lv * 3}% · 弹匣 +${lv * 6}%`
   },
   {
     key: 'squad', name: '🎖 指挥官协同光环', baseCost: 55,
-    desc: '每级强化全部 14 名我方 NPC 队友血量、护盾与火力 +4%（最高 +80%）',
+    desc: '每级强化全部 14 名我方 NPC 队友血量、护盾与火力 +4%（超限 +100%）',
     curText: lv => `全队战力 +${lv * 4}%`
   }
 ];
 
 function getUpgradeCost(def, lv) {
-  return lv < 10 ? (def.baseCost + lv * 30) : (def.baseCost + 280 + (lv - 10) * 40);
+  if (lv < 10) return def.baseCost + lv * 30;
+  if (lv < 20) return def.baseCost + 280 + (lv - 10) * 40;
+  return def.baseCost + 700 + (lv - 20) * 70;
 }
 
 const TALENT_MAX_LV = 5;
 const TALENT_ROLES = [
-  { id: 'agent',   icon: '🎯', name: '特工',     color: '#38bdf8', unlockLv: 1,  title: '机动连杀 · 枪械大师' },
-  { id: 'mech',    icon: '🤖', name: '战术机甲', color: '#fbbf24', unlockLv: 36, title: '钢铁重火 · 饱和轰炸' },
-  { id: 'phantom', icon: '👻', name: '幽影特勤', color: '#c084fc', unlockLv: 61, title: '隐匿暗杀 · 穿透处决' },
-  { id: 'titan',   icon: '🛡', name: '泰坦领主', color: '#f59e0b', unlockLv: 76, title: '壁垒光环 · 天基毁灭' }
+  { id: 'agent',   icon: '🎯', name: '特工',     color: '#38bdf8', unlockLv: 1,   title: '机动连杀 · 枪械大师' },
+  { id: 'mech',    icon: '🤖', name: '战术机甲', color: '#fbbf24', unlockLv: 36,  title: '钢铁重火 · 饱和轰炸' },
+  { id: 'phantom', icon: '👻', name: '幽影特勤', color: '#c084fc', unlockLv: 61,  title: '隐匿暗杀 · 穿透处决' },
+  { id: 'titan',   icon: '🛡', name: '泰坦领主', color: '#f59e0b', unlockLv: 76,  title: '壁垒光环 · 天基毁灭' },
+  { id: 'zero',    icon: '👑', name: '零号觉醒', color: '#22d3ee', unlockLv: 100, clearRequired: true, title: '通关毕业 · 终末超新星' }
 ];
 
 const TALENT_TREE = {
@@ -3226,6 +3313,40 @@ const TALENT_TREE = {
         : '全面强化追踪天基激光的覆盖范围、追踪速度、持续时间与伤害，终结核爆为全图队友充盾！',
       next: lv => `下级(Lv.${lv+1})：范围 +${(lv+1)*11}%，伤害 +${(lv+1)*14}%，终结全队回盾 ${(lv+1)*6}%`
     }
+  ],
+  zero: [
+    {
+      key: 'zr_core', tier: 1, icon: '🌌', name: '零号奇点核', tag: '核心 · 全维增幅',
+      reqNode: null, reqLv: 0, reqRolePts: 0,
+      desc: lv => lv > 0
+        ? `当前：零号觉醒血盾上限 +${lv*9}%、脱战回盾 +${lv*20}%，双星光矛射速额外 +${lv*5}%！`
+        : '强化零号核心输出效率：大幅提升血盾上限、极速回盾与零号双星光矛射速。',
+      next: lv => `下级(Lv.${lv+1})：血盾 +${(lv+1)*9}%，回盾 +${(lv+1)*20}%，光矛射速 +${(lv+1)*5}%`
+    },
+    {
+      key: 'zr_rift', tier: 2, branch: 'A', icon: '⚡', name: '裂隙幻影步', tag: '闪杀流 · 瞬移暴击',
+      reqNode: 'zr_core', reqLv: 2, reqRolePts: 0,
+      desc: lv => lv > 0
+        ? `当前：时空裂隙瞬移距离 +${lv*10}%、三段裂隙爆伤与范围 +${lv*18}%，瞬移后 3秒内暴击率额外 +${lv*10}%！`
+        : '全面强化时空裂隙的突进距离与三段爆破威力，瞬移落地后获得巨额暴击率加成。',
+      next: lv => `下级(Lv.${lv+1})：距离 +${(lv+1)*10}%，爆伤与范围 +${(lv+1)*18}%，暴击 +${(lv+1)*10}%`
+    },
+    {
+      key: 'zr_nova', tier: 2, branch: 'B', icon: '💫', name: '超新星坍缩', tag: '毁灭流 · 奇点破甲',
+      reqNode: 'zr_core', reqLv: 2, reqRolePts: 0,
+      desc: lv => lv > 0
+        ? `当前：终末超新星奇点范围 +${lv*10}%、光束与核爆伤害 +${lv*18}%，终结附带 2.2秒 +30% 护甲击碎！`
+        : '扩大究极技黑洞坍缩范围与连锁光束/核爆伤害，核爆后令范围内敌人陷入护甲击碎状态。',
+      next: lv => `下级(Lv.${lv+1})：奇点范围 +${(lv+1)*10}%，超新星伤害 +${(lv+1)*18}%，附带破甲易伤`
+    },
+    {
+      key: 'zr_ult', tier: 3, icon: '👑', name: '纪元主宰', tag: '终极 · 过载无限弹',
+      reqNode: null, reqLv: 0, reqRolePts: 5,
+      desc: lv => lv > 0
+        ? `当前：每次击杀缩减双技能 CD ${(1.0 + lv*0.35).toFixed(2)}秒；释放终末超新星后进入 5秒零号过载（无限弹药 +25%移速 +${lv*8}%全伤）！`
+        : '放大零号支配的击杀减 CD，释放究极技后开启 5秒零号过载：无限弹药、狂飙移速与超高增伤！',
+      next: lv => `下级(Lv.${lv+1})：击杀减CD ${(1.0+(lv+1)*0.35).toFixed(2)}秒，过载全伤 +${(lv+1)*8}%`
+    }
   ]
 };
 
@@ -3239,7 +3360,9 @@ function getTotalTalentPoints(save) {
   for (const blv of [25, 50, 75, 100]) {
     if ((stars[blv] || 0) > 0 || maxU > blv) bossBonus += 2;
   }
-  return 1 + Math.floor(cleared / 3) + bossBonus + Math.floor(totalStars / 30);
+  const clearEndBonus = isClearedCampaign(s) ? 8 : 0;
+  const full300Bonus = totalStars >= 300 ? 4 : 0;
+  return 1 + Math.floor(cleared / 3) + bossBonus + Math.floor(totalStars / 30) + clearEndBonus + full300Bonus;
 }
 
 function getSpentTalentPoints(save, role = null) {
@@ -3285,7 +3408,12 @@ function getTalentUnlockStatus(role, node) {
   const s = getSave();
   if (!isRoleUnlocked(role)) {
     const rm = TALENT_ROLES.find(r => r.id === role);
-    return { ok: false, reason: `进入第 ${rm.unlockLv} 关解锁【${rm.name}】后可加点` };
+    return {
+      ok: false,
+      reason: rm && rm.clearRequired
+        ? `通关第 100 关击败「总控AI · 零号原体」解锁【${rm.name}】后可加点`
+        : `进入第 ${rm.unlockLv} 关解锁【${rm.name}】后可加点`
+    };
   }
   const t = s.talents || {};
   if (node.reqNode && (t[node.reqNode] || 0) < node.reqLv) {
@@ -3350,9 +3478,21 @@ function renderGrowthScreen() {
     spBadge.textContent = availSp;
     spBadge.style.display = availSp > 0 ? 'inline-block' : 'none';
   }
+  const cleared100 = isClearedCampaign(s);
+  const armoryLvEl = document.getElementById('tabArmoryLv');
+  if (armoryLvEl) {
+    armoryLvEl.textContent = cleared100 ? '⚡Lv.25' : 'Lv.20';
+    armoryLvEl.style.color = cleared100 ? '#67e8f9' : '';
+  }
+  const armoryNoteEl = document.getElementById('armorySubNote');
+  if (armoryNoteEl) {
+    armoryNoteEl.innerHTML = cleared100
+      ? '8 项全军械通用属性已解禁 <b style="color:#67e8f9;">⚡Lv.25 零号超限（21-25级极限强化）</b>，对全部 5 个角色（含【零号觉醒】）永久生效！'
+      : '8 项全军械通用属性最高可升至 <b style="color:#fde047;">Lv.20（11-20级为黄金进阶）</b>，通关第 100 关解禁 <b style="color:#67e8f9;">Lv.25 零号超限</b>！';
+  }
   const headEl = document.getElementById('upgTpHead');
   if (activeGrowthTab === 'armory') {
-    headEl.textContent = `💰 ${s.tp} TP`;
+    headEl.textContent = `💰 ${s.tp} TP${cleared100 ? ' · ⚡Lv.25超限已开' : ''}`;
     renderUpgrades();
   } else {
     headEl.textContent = `🌟 可用天赋点：${availSp} / ${getTotalTalentPoints(s)}`;
@@ -3362,26 +3502,31 @@ function renderGrowthScreen() {
 
 function renderUpgrades() {
   const s = getSave();
+  const maxLv = getUpgradeMaxLv(s);
   const grid = document.getElementById('upgradeGrid');
   const prevScroll = grid.scrollTop;
   grid.innerHTML = UPGRADE_DEFS.map(u => {
     const lv = (s.upgrades && s.upgrades[u.key]) || 0;
     const cost = getUpgradeCost(u, lv);
-    const maxed = lv >= UPGRADE_MAX_LV;
+    const maxed = lv >= maxLv;
+    const isOc = lv >= 20 && maxLv > 20;
     const isAdv = lv >= 10;
-    const pct = Math.min(100, Math.round((lv / UPGRADE_MAX_LV) * 100));
-    return `<div class="card-item ${isAdv ? 'adv-tier' : ''}">
+    const pct = Math.min(100, Math.round((lv / maxLv) * 100));
+    const badgeHtml = isOc
+      ? '<span class="upg-badge overclock">零号超限</span>'
+      : (isAdv ? '<span class="upg-badge">进阶</span>' : '');
+    return `<div class="card-item ${isOc ? 'overclock-tier' : (isAdv ? 'adv-tier' : '')}">
       <div>
         <h4>
-          <span style="display:flex;align-items:center;gap:5px;">${u.name}${isAdv ? '<span class="upg-badge">进阶</span>' : ''}</span>
-          <span style="color:${isAdv ? '#fde047' : '#38bdf8'};font-weight:800;">Lv.${lv}/${UPGRADE_MAX_LV}</span>
+          <span style="display:flex;align-items:center;gap:5px;">${u.name}${badgeHtml}</span>
+          <span style="color:${isOc ? '#22d3ee' : (isAdv ? '#fde047' : '#38bdf8')};font-weight:800;">Lv.${lv}/${maxLv}</span>
         </h4>
         <p style="margin:3px 0 2px;">${u.desc}</p>
         <div class="upg-cur">当前生效：${u.curText(lv)}</div>
         <div class="upg-bar ${isAdv ? 'adv' : ''}" style="margin-top:4px;"><div style="width:${pct}%"></div></div>
       </div>
       <button class="btn-sm ${!maxed && s.tp >= cost ? 'gold' : ''}" onclick="buyUpgrade('${u.key}')">
-        ${maxed ? '🏆 已满级 MAX' : `${lv === 10 ? '突破进阶' : '升级'}（${cost} TP）`}
+        ${maxed ? (maxLv < 25 ? '🔒 通关100关突破Lv.25' : '🏆 超限满级 MAX') : `${lv === 20 ? '⚡ 零号超限突破' : (lv === 10 ? '突破进阶' : '升级')}（${cost} TP）`}
       </button>
     </div>`;
   }).join('');
@@ -3393,21 +3538,25 @@ function renderUpgrades() {
     `[6关] 破阵者 ${isUnlocked('shotgun')?'✅':'🔒'} → ` +
     `[26关] 执法者 ${isUnlocked('taser')?'✅':'🔒'} → ` +
     `[36关] 战术机甲 ${isUnlocked('mech')?'✅':'🔒'} → ` +
-    `[51关] 集群轰炸 ${isUnlocked('barrage')?'✅':'🔒'} → [61关] 幽影特勤 ${isUnlocked('phantom')?'✅':'🔒'} → [76关] 泰坦领主 ${isUnlocked('titan')?'✅':'🔒'}`;
+    `[51关] 集群轰炸 ${isUnlocked('barrage')?'✅':'🔒'} → [61关] 幽影特勤 ${isUnlocked('phantom')?'✅':'🔒'} → [76关] 泰坦领主 ${isUnlocked('titan')?'✅':'🔒'} → <span style="color:#fde047;font-weight:800;">[通关100关] 👑零号觉醒 & Lv.25超限 ${isUnlocked('zero')?'✅':'🔒'}</span>`;
 }
 
 function buyUpgrade(key) {
   const s = getSave();
+  const maxLv = getUpgradeMaxLv(s);
   const def = UPGRADE_DEFS.find(d => d.key === key);
   if (!def) return;
   const lv = (s.upgrades && s.upgrades[key]) || 0;
-  if (lv >= UPGRADE_MAX_LV) return;
+  if (lv >= maxLv) {
+    if (maxLv < 25) showToast('👑 通关第 100 关击败「零号原体」即可突破军械 Lv.25 超限上限！');
+    return;
+  }
   const cost = getUpgradeCost(def, lv);
   if (s.tp < cost) { showToast('战术点 TP 不足，请多通关获取！'); return; }
   s.tp -= cost;
   s.upgrades[key] = lv + 1;
   persistStorage();
-  Sound.play(lv + 1 === 11 || lv + 1 === UPGRADE_MAX_LV ? 'star3' : 'kill', 0.25);
+  Sound.play(lv + 1 === 11 || lv + 1 === 21 || lv + 1 === maxLv ? 'star3' : 'kill', 0.25);
   renderGrowthScreen();
   updateMainMenu();
 }
@@ -3469,7 +3618,7 @@ function resetAllTalents() {
   s.talents = makeFreshTalents();
   persistStorage();
   Sound.play('ui', 0.28);
-  showToast(`已免费重置全部 4 职业天赋，返还 ${spent} 点天赋！`);
+  showToast(`已免费重置全部职业天赋，返还 ${spent} 点天赋！`);
   renderGrowthScreen();
   updateMainMenu();
 }
@@ -3481,13 +3630,14 @@ function renderTalents() {
   const nodes = TALENT_TREE[selectedTalentRole];
   const t = s.talents || {};
 
-  // 1. 顶部 4 角色切换条
+  // 1. 顶部 5 角色切换条
   document.getElementById('talentRoleBar').innerHTML = TALENT_ROLES.map(r => {
     const unlocked = isRoleUnlocked(r.id);
     const pts = getSpentTalentPoints(s, r.id);
     const active = r.id === selectedTalentRole;
+    const lockTxt = r.clearRequired ? '🔒通关100关' : `🔒${r.unlockLv}关`;
     return `<button class="talent-role-btn ${active ? 'active' : ''} ${unlocked ? '' : 'locked'}" style="--rc:${r.color}" onclick="selectTalentRole('${r.id}')">
-      <div class="tr-top"><span>${r.icon} ${r.name}</span><span style="color:${unlocked ? r.color : '#94a3b8'}">${unlocked ? `${pts}/20` : `🔒${r.unlockLv}关`}</span></div>
+      <div class="tr-top"><span>${r.icon} ${r.name}</span><span style="color:${unlocked ? r.color : '#94a3b8'}">${unlocked ? `${pts}/20` : lockTxt}</span></div>
       <div class="tr-sub">${r.title}</div>
     </button>`;
   }).join('');
@@ -3803,7 +3953,8 @@ const WEAPONS = {
   mech_mg: { id: 'mech_mg', name: '双联机枪', dmg: 22, pellets: 2, spread: 0.07, fireRate: 0.11, speed: 1120, range: 660, mag: 60, reload: 1.75, color: '#fbbf24', sound: 'mg' },
   flame:   { id: 'flame',   name: '熔火重炮', dmg: 26, pellets: 3, spread: 0.22, fireRate: 0.52, speed: 780, range: 400, mag: 12, reload: 1.5, color: '#f97316', sound: 'shotgun' },
   railgun: { id: 'railgun', name: '穿云轨道狙', dmg: 118, pellets: 1, spread: 0.005, fireRate: 0.78, speed: 1750, range: 780, mag: 5, reload: 1.35, color: '#22d3ee', sound: 'shotgun', pierce: true },
-  plasma:  { id: 'plasma',  name: '裁决等离子炮', dmg: 102, pellets: 1, spread: 0.024, fireRate: 0.34, speed: 1220, range: 700, mag: 18, reload: 1.45, color: '#fbbf24', sound: 'missile', splash: 104 }
+  plasma:     { id: 'plasma',     name: '裁决等离子炮', dmg: 102, pellets: 1, spread: 0.024, fireRate: 0.34, speed: 1220, range: 700, mag: 18, reload: 1.45, color: '#fbbf24', sound: 'missile', splash: 104 },
+  zero_lance: { id: 'zero_lance', name: '零号双星光矛', dmg: 74,  pellets: 2, spread: 0.028, fireRate: 0.24, speed: 1580, range: 760, mag: 24, reload: 1.25, color: '#22d3ee', sound: 'taser', pierce: true, splash: 62 }
 };
 
 function generateObstacles(lv) {
@@ -4204,7 +4355,8 @@ function spawnPoint(team) {
 }
 
 function getPlayerBonuses() {
-  const u = getSave().upgrades || {};
+  const s = getSave();
+  const u = s.upgrades || {};
   const hpLv = u.hp || 0;
   const shLv = u.shield || 0;
   const dmgLv = u.dmg || 0;
@@ -4215,15 +4367,21 @@ function getPlayerBonuses() {
   const sqLv = u.squad || 0;
   const eb = (gameMode === 'endless' && endlessState) ? endlessState.buffs : null;
   const mut = (gameMode === 'endless' && levelCfg) ? levelCfg.mutator : null;
+  // 通关第100关永久毕业光环【零号终结者】（全角色 +10% 攻盾 / +5% 移速；300★ 满星升级至 +15% / +8%）
+  const clearCleared = isClearedCampaign(s);
+  const full300 = clearCleared && isAll300Stars(s);
+  const clearDmgMult = full300 ? 1.15 : (clearCleared ? 1.10 : 1);
+  const clearShMult = full300 ? 1.15 : (clearCleared ? 1.10 : 1);
+  const clearSpdMult = full300 ? 1.08 : (clearCleared ? 1.05 : 1);
   return {
     hp: (1 + (hpLv <= 10 ? hpLv * 0.12 : 1.20 + (hpLv - 10) * 0.08)) * (eb ? eb.hpMult : 1),
-    shield: (1 + (shLv <= 10 ? shLv * 0.12 : 1.20 + (shLv - 10) * 0.08)) * (eb ? eb.hpMult : 1),
-    dmg: (1 + (dmgLv <= 10 ? dmgLv * 0.10 : 1.00 + (dmgLv - 10) * 0.06)) * (eb ? eb.dmgMult : 1) * (mut && mut.playerDmgMult ? mut.playerDmgMult : 1),
-    cd: Math.max(0.20, Math.max(0.28, 1 - (cdLv <= 10 ? cdLv * 0.06 : 0.60 + (cdLv - 10) * 0.012)) * (eb ? eb.cdMult : 1) * (mut && mut.cdMult ? mut.cdMult : 1)),
+    shield: (1 + (shLv <= 10 ? shLv * 0.12 : 1.20 + (shLv - 10) * 0.08)) * clearShMult * (eb ? eb.hpMult : 1),
+    dmg: (1 + (dmgLv <= 10 ? dmgLv * 0.10 : 1.00 + (dmgLv - 10) * 0.06)) * clearDmgMult * (eb ? eb.dmgMult : 1) * (mut && mut.playerDmgMult ? mut.playerDmgMult : 1),
+    cd: Math.max(0.18, Math.max(0.22, 1 - (cdLv <= 10 ? cdLv * 0.06 : 0.60 + (cdLv - 10) * 0.012)) * (eb ? eb.cdMult : 1) * (mut && mut.cdMult ? mut.cdMult : 1)),
     critChance: Math.min(0.95, 0.22 + critLv * 0.02 + (eb ? eb.critChance : 0)),
     critMult: 1.35 + critLv * 0.04 + (eb ? eb.critMult : 0),
-    speed: 1 + spdLv * 0.02,
-    reloadTimeMult: Math.max(0.25, Math.max(0.40, 1 - relLv * 0.03) * (eb ? eb.reloadMult : 1)),
+    speed: (1 + spdLv * 0.02) * clearSpdMult,
+    reloadTimeMult: Math.max(0.22, Math.max(0.25, 1 - relLv * 0.03) * (eb ? eb.reloadMult : 1)),
     magMult: 1 + relLv * 0.06,
     squadMult: (1 + sqLv * 0.04) * (eb ? eb.squadMult : 1),
     fireRateMult: eb ? eb.fireRateMult : 1
@@ -4263,6 +4421,16 @@ function applyRole(u, role) {
     u.weaponKey = levelCfg.ch.id === 3 ? 'flame' : 'mech_mg';
     u.ammo = { mech_mg: 90, flame: 24 };
     u.missileCd = 2; u.barrageCd = 4;
+  } else if (role === 'zero') {
+    // 通关第100关隐藏毕业角色：零号觉醒（零号双星光矛 + 时空裂隙 + 究极技·终末超新星 + 击杀减CD支配）
+    const zrCore = u.isPlayer ? (1 + getTalentLv('zr_core') * 0.09) : 1;
+    u.radius = 22;
+    u.maxHp = Math.round(1180 * bonus.hp * zrCore); u.hp = u.maxHp;
+    u.maxShield = Math.round(780 * bonus.shield * zrCore); u.shield = u.maxShield;
+    u.speed = Math.round(285 * (u.isPlayer ? pBonus.speed : 1));
+    u.weaponKey = 'zero_lance';
+    u.ammo = { zero_lance: getUnitMag(u, 'zero_lance') };
+    u.missileCd = 0; u.barrageCd = 0;
   } else if (role === 'titan') {
     // 第76关终极角色：泰坦领主（终极重甲霸体 + 裁决等离子炮 + 能量穹顶反伤 + 追踪天基激光）
     const ttCore = u.isPlayer ? (1 + getTalentLv('tt_core') * 0.08) : 1;
@@ -4427,6 +4595,12 @@ function startBattle(lv, isEndless = false) {
   document.getElementById('rsMech').disabled = !isUnlocked('mech');
   document.getElementById('rsPhantom').disabled = !isUnlocked('phantom');
   document.getElementById('rsTitan').disabled = !isUnlocked('titan');
+  const rsZeroEl = document.getElementById('rsZero');
+  if (rsZeroEl) {
+    const zOk = isUnlocked('zero');
+    rsZeroEl.disabled = !zOk;
+    rsZeroEl.style.display = zOk ? 'inline-block' : 'none';
+  }
   selectNextRole(pRole);
 
   buildLoadoutUI();
@@ -4510,7 +4684,8 @@ function updateTouchVisibility() {
 const CLASS_SKILL_META = {
   mech:    { wName: '双联机枪', s1: '导弹', s1Full: '战术导弹', s1Sub: '双发追踪', s2: '轰炸', s2Full: '集群轰炸', s2Sub: '7发齐射' },
   phantom: { wName: '穿云狙',   s1: '闪现', s1Full: '量子闪现', s1Sub: '瞬移隐身', s2: '震爆', s2Full: '脉冲震爆', s2Sub: '范围麻痹' },
-  titan:   { wName: '等离子炮', s1: '穹顶', s1Full: '能量穹顶', s1Sub: '震退反伤', s2: '天基', s2Full: '天基激光', s2Sub: '追踪聚怪' }
+  titan:   { wName: '等离子炮', s1: '穹顶', s1Full: '能量穹顶', s1Sub: '震退反伤', s2: '天基', s2Full: '天基激光', s2Sub: '追踪聚怪' },
+  zero:    { wName: '双星光矛', s1: '裂隙', s1Full: '时空裂隙', s1Sub: '瞬移满盾', s2: '超新星', s2Full: '终末超新星', s2Sub: '究极必杀' }
 };
 
 function buildLoadoutUI() {
@@ -4570,6 +4745,8 @@ function selectNextRole(role) {
   document.getElementById('rsMech').classList.toggle('active', role === 'mech');
   document.getElementById('rsPhantom').classList.toggle('active', role === 'phantom');
   document.getElementById('rsTitan').classList.toggle('active', role === 'titan');
+  const rsZ = document.getElementById('rsZero');
+  if (rsZ) rsZ.classList.toggle('active', role === 'zero');
 }
 
 if (window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches) {
@@ -4941,8 +5118,9 @@ function startReload(u) {
 function fireWeapon(u) {
   if (u.fireTimer > 0 || u.reloadTimer > 0) return;
   const w = WEAPONS[u.weaponKey];
-  if (u.ammo[u.weaponKey] <= 0) { startReload(u); return; }
-  u.ammo[u.weaponKey]--;
+  const zeroInfAmmo = !!(u.isPlayer && u.role === 'zero' && u.zeroOverdriveTimer > 0);
+  if (!zeroInfAmmo && u.ammo[u.weaponKey] <= 0) { startReload(u); return; }
+  if (!zeroInfAmmo) u.ammo[u.weaponKey]--;
 
   const pBon = getPlayerBonuses();
   const agArms = (u.isPlayer && u.role === 'agent') ? getTalentLv('ag_arms') : 0;
@@ -4951,6 +5129,8 @@ function fireWeapon(u) {
   const phCore = (u.isPlayer && u.role === 'phantom') ? getTalentLv('ph_core') : 0;
   const phShadow = (u.isPlayer && u.role === 'phantom') ? getTalentLv('ph_shadow') : 0;
   const ttPlasma = (u.isPlayer && u.role === 'titan') ? getTalentLv('tt_plasma') : 0;
+  const zrCore = (u.isPlayer && u.role === 'zero') ? getTalentLv('zr_core') : 0;
+  const zrUlt = (u.isPlayer && u.role === 'zero' && u.zeroOverdriveTimer > 0) ? getTalentLv('zr_ult') : 0;
 
   const redRateScale = (gameMode === 'endless' && levelCfg && levelCfg.enemyRateScale)
     ? levelCfg.enemyRateScale
@@ -4962,6 +5142,8 @@ function fireWeapon(u) {
     if (agUlt > 0) fireSpeedMult += agUlt * 0.07;
     if (w.id === 'mech_mg' && mcGat > 0) fireSpeedMult += mcGat * 0.07;
     if (w.id === 'plasma' && ttPlasma > 0) fireSpeedMult += ttPlasma * 0.05;
+    if (w.id === 'zero_lance' && zrCore > 0) fireSpeedMult += zrCore * 0.05;
+    if (zrUlt > 0) fireSpeedMult += 0.12;
     rateScale = 1 / fireSpeedMult;
   }
   u.fireTimer = w.fireRate * rateScale;
@@ -4973,6 +5155,7 @@ function fireWeapon(u) {
   const enemyMutDmg = (u.team === 'red' && mut && mut.enemyDmgMult) ? mut.enemyDmgMult : 1;
   const aegisAllyMult = (u.aegisBuffTimer > 0 && u.aegisBuffMult > 1) ? u.aegisBuffMult : 1;
   const aegisSelfMult = (u.isPlayer && u.role === 'titan' && u.aegisTimer > 0) ? (1.20 + getTalentLv('tt_aegis') * 0.07) : 1;
+  const zeroOdDmgMult = zrUlt > 0 ? (1 + zrUlt * 0.08) : 1;
   const redBaseDmg = (gameMode === 'endless' && levelCfg && levelCfg.enemyDmgScale)
     ? levelCfg.enemyDmgScale
     : (0.50 + levelCfg.lv * 0.0058);
@@ -4980,7 +5163,7 @@ function fireWeapon(u) {
     ? Math.min(1.55, 0.78 * (1 + Math.min(1.5, pDmgBonus - 1) * 0.25) * Math.min(1.5, pBon.squadMult))
     : (0.78 * (1 + (pDmgBonus - 1) * 0.35) * pBon.squadMult);
   let dmgMult = (u.isPlayer
-    ? (1.28 * pDmgBonus * aegisSelfMult)
+    ? (1.28 * pDmgBonus * aegisSelfMult * zeroOdDmgMult)
     : (u.team === 'red' ? (redBaseDmg * enemyMutDmg) : blueAllyBaseDmg)) * (tb ? tb.dmgMult : 1) * aegisAllyMult;
 
   // 幽影特勤【暗影伏击】：破隐第一枪必暴击 + 巨额增伤
@@ -5078,8 +5261,8 @@ function fireWeapon(u) {
     const spread = (Math.random() - 0.5) * w.spread * spreadMult;
     const ang = u.angle + spread;
     let ox = Math.cos(u.angle) * (u.radius + 8), oy = Math.sin(u.angle) * (u.radius + 8);
-    if (w.id === 'mech_mg') {
-      const side = (i === 0 ? -1 : 1) * 10;
+    if (w.id === 'mech_mg' || w.id === 'zero_lance') {
+      const side = (i === 0 ? -1 : 1) * (w.id === 'zero_lance' ? 12 : 10);
       ox += Math.cos(u.angle + Math.PI/2) * side; oy += Math.sin(u.angle + Math.PI/2) * side;
     }
     bullets.push({
@@ -5101,12 +5284,124 @@ function triggerSkill1(u) {
   if (u.role === 'mech') triggerMechMissile(u);
   else if (u.role === 'phantom') triggerPhaseDash(u);
   else if (u.role === 'titan') triggerAegisDome(u);
+  else if (u.role === 'zero') triggerZeroRift(u);
 }
 
 function triggerSkill2(u, tx, ty) {
   if (u.role === 'mech') triggerMechBarrage(u, tx, ty);
   else if (u.role === 'phantom') triggerEmpBomb(u, tx, ty);
   else if (u.role === 'titan') triggerOrbitalBeam(u, tx, ty);
+  else if (u.role === 'zero') triggerZeroNova(u, tx, ty);
+}
+
+function triggerZeroRift(u) {
+  if (u.missileCd > 0) return;
+  const tb = getTeamBuff(u.team), b = u.isPlayer ? getPlayerBonuses() : { dmg: 1, cd: 1 };
+  const zrRift = u.isPlayer ? getTalentLv('zr_rift') : 0;
+  u.missileCd = 6.5 * b.cd * (tb ? tb.cdMult : 1);
+  u.shield = u.maxShield;
+  u.stunTimer = 0;
+  u.zeroShieldTimer = 2.2;
+  u.zeroCritTimer = 3.0;
+
+  const ox = u.x, oy = u.y;
+  const stepDist = Math.round(280 * (1 + zrRift * 0.10));
+  for (let s = 1; s <= 12; s++) {
+    const nx = u.x + Math.cos(u.angle) * (stepDist / 12);
+    const ny = u.y + Math.sin(u.angle) * (stepDist / 12);
+    let blocked = false;
+    for (const o of obstacles) if (o.kind === 'high' && circleRectCollide(nx, ny, u.radius, o)) { blocked = true; break; }
+    if (blocked) break;
+    u.x = Math.max(u.radius, Math.min(MAP_W - u.radius, nx));
+    u.y = Math.max(u.radius, Math.min(MAP_H - u.radius, ny));
+  }
+
+  // 沿起点、中点、终点三段引爆青金量子裂隙冲击波！
+  const pts = [
+    { x: ox, y: oy },
+    { x: (ox + u.x) / 2, y: (oy + u.y) / 2 },
+    { x: u.x, y: u.y }
+  ];
+  const blastRad = Math.round(145 * (1 + zrRift * 0.18));
+  const blastDmg = 115 * b.dmg * (tb ? tb.dmgMult : 1) * (1 + zrRift * 0.18);
+  lightningArcs.push({ x1: ox, y1: oy, x2: u.x, y2: u.y, life: 0.28, isPlayer: true, primary: true, color: 'rgba(34,211,238,0.96)' });
+  const stunnedSet = new Set();
+  for (const pt of pts) {
+    killRings.push({ x: pt.x, y: pt.y, r: 10, maxR: blastRad, life: 0.42, maxLife: 0.42, color: '#22d3ee' });
+    spawnParticles(pt.x, pt.y, '#22d3ee', 16, 240);
+    spawnParticles(pt.x, pt.y, '#fde047', 10, 200);
+    for (const en of units) {
+      if (!en.alive || en.team === u.team || stunnedSet.has(en)) continue;
+      if (Math.hypot(en.x - pt.x, en.y - pt.y) <= blastRad + en.radius) {
+        stunnedSet.add(en);
+        damageUnit(en, blastDmg, u, '时空裂隙', { skipThorns: true });
+        if (en.alive) en.stunTimer = Math.max(en.stunTimer, 1.4);
+      }
+    }
+    if (mapObj && mapObj.phase === 'active' && Math.hypot(mapObj.x - pt.x, mapObj.y - pt.y) <= blastRad + mapObj.radius) {
+      damageCore(blastDmg * 0.75, u);
+    }
+  }
+  if (u.isPlayer) {
+    Sound.play('jump', 0.36);
+    Sound.play('shieldFull', 0.32);
+    if (settings.shake) cam.shake = Math.max(cam.shake, 6.5);
+    showToast(zrRift > 0
+      ? `⚡ 时空裂隙！三段量子爆破 + 满盾70%减伤 + 暴击+${zrRift*10}%`
+      : '⚡ 时空裂隙！瞬移三段裂隙爆破 + 满盾70%量子减伤');
+  }
+}
+
+function triggerZeroNova(u, tx, ty) {
+  if (u.barrageCd > 0) return;
+  const tb = getTeamBuff(u.team), b = u.isPlayer ? getPlayerBonuses() : { dmg: 1, cd: 1 };
+  const zrNova = u.isPlayer ? getTalentLv('zr_nova') : 0;
+  const zrUlt = u.isPlayer ? getTalentLv('zr_ult') : 0;
+  u.barrageCd = 13.0 * b.cd * (tb ? tb.cdMult : 1);
+
+  // 智能锁敌：优先锁定 BOSS 或最密集敌群，手机盲按也必中核心战场！
+  let bestTarget = null, bestScore = -1e9;
+  for (const en of units) {
+    if (!en.alive || en.team === u.team) continue;
+    const dAim = Math.hypot(en.x - tx, en.y - ty);
+    const dSelf = Math.hypot(en.x - u.x, en.y - u.y);
+    if (dAim > 380 && dSelf > 620) continue;
+    let nearby = 0;
+    for (const o of units) {
+      if (o.alive && o.team !== u.team && Math.hypot(o.x - en.x, o.y - en.y) <= 230) nearby++;
+    }
+    const sc = nearby * 50 + (en.isBoss ? 280 : (en.role === 'mech' ? 75 : 0)) - dAim * 0.22;
+    if (sc > bestScore) { bestScore = sc; bestTarget = en; }
+  }
+  if (bestTarget) { tx = bestTarget.x; ty = bestTarget.y; }
+  tx = Math.max(90, Math.min(MAP_W - 90, tx));
+  ty = Math.max(90, Math.min(MAP_H - 90, ty));
+
+  const rad = Math.round(250 * (1 + zrNova * 0.10));
+  const tickDmg = 72 * b.dmg * (tb ? tb.dmgMult : 1) * (1 + zrNova * 0.18);
+  orbitalBeams.push({
+    isZeroNova: true,
+    x: tx, y: ty, radius: rad, team: u.team, owner: u,
+    life: 1.8, maxLife: 1.8, tickCd: 0,
+    tickDmg,
+    armorBreakSec: zrNova > 0 ? 2.2 : 0
+  });
+  killRings.push({ x: tx, y: ty, r: 18, maxR: rad, life: 0.55, maxLife: 0.55, color: '#22d3ee' });
+  killRings.push({ x: tx, y: ty, r: 10, maxR: rad * 0.72, life: 0.45, maxLife: 0.45, color: '#fde047' });
+
+  if (zrUlt > 0 && u.isPlayer) {
+    u.zeroOverdriveTimer = 5.0;
+    u.reloadTimer = 0;
+    u.ammo[u.weaponKey] = getUnitMag(u, u.weaponKey);
+  }
+  if (u.isPlayer) {
+    Sound.play('missile', 0.42);
+    Sound.play('star3', 0.35);
+    if (settings.shake) cam.shake = Math.max(cam.shake, 8.5);
+    showWaveBanner('✦ 究极技能 · 终末超新星 ✦', zrUlt > 0
+      ? '黑洞坍缩 · 8道连锁裁决 · 全队狂暴共振 · 零号过载无限弹药！'
+      : '奇点黑洞坍缩 · 8道连锁裁决光束 · 超新星核爆 + 全队充盾增伤！', true);
+  }
 }
 
 function triggerPhaseDash(u) {
@@ -5356,11 +5651,13 @@ function damageUnit(victim, dmg, killer, weaponName, opts = null) {
   const rawIncomingDmg = dmg;
   const mcCoreLv = (victim.isPlayer && victim.role === 'mech') ? getTalentLv('mc_core') : 0;
   if (!isTrueDmg) {
-    // 第1章钢甲盾卫自带 25% 减伤；泰坦领主常驻 15% 霸体重甲减伤
+    // 第1章钢甲盾卫自带 25% 减伤；泰坦领主常驻 15% 霸体重甲减伤；零号觉醒常驻 18% 量子支配减伤
     if (victim.archetype === 'shield') dmg *= 0.75;
     if (victim.role === 'titan') dmg *= 0.85;
+    if (victim.role === 'zero') dmg *= 0.82;
     const vtb = getTeamBuff(victim.team); if (vtb && vtb.dmgTakenMult < 1) dmg *= vtb.dmgTakenMult;
     if (victim.aegisTimer > 0) dmg *= 0.40;
+    if (victim.zeroShieldTimer > 0) dmg *= 0.30;
     // 天赋减伤：特工【战地机动】落地护体 & 机甲【反应装甲】全减伤
     if (victim.isPlayer && victim.role === 'agent' && victim.rollArmorTimer > 0) {
       dmg *= Math.max(0.5, 1 - getTalentLv('ag_core') * 0.06);
@@ -5380,7 +5677,9 @@ function damageUnit(victim, dmg, killer, weaponName, opts = null) {
       if (phUlt > 0 && victim.hp <= victim.maxHp * 0.40) dmg *= (1 + phUlt * 0.15);
     }
     const pb = getPlayerBonuses();
-    const extraCrit = (killer.role === 'agent' && killer.overdriveTimer > 0) ? (getTalentLv('ag_ult') * 0.04) : 0;
+    const extraCrit = (killer.role === 'agent' && killer.overdriveTimer > 0)
+      ? (getTalentLv('ag_ult') * 0.04)
+      : ((killer.role === 'zero' && killer.zeroCritTimer > 0) ? (getTalentLv('zr_rift') * 0.10) : 0);
     const critChance = Math.min(0.95, pb.critChance + extraCrit);
     const forceCrit = !!(opts && opts.forceCrit);
     const bigHit = dmg >= 62;
@@ -5501,6 +5800,12 @@ function damageUnit(victim, dmg, killer, weaponName, opts = null) {
           killer.missileCd = (killer.missileCd || 0) * keep;
           killer.barrageCd = (killer.barrageCd || 0) * keep;
         }
+      }
+      // 零号觉醒【零号支配】：每次击杀立即缩减双技能冷却（1.0s + 纪元主宰*0.35s）！
+      if (killer.role === 'zero') {
+        const cdCut = 1.0 + getTalentLv('zr_ult') * 0.35;
+        killer.missileCd = Math.max(0, (killer.missileCd || 0) - cdCut);
+        killer.barrageCd = Math.max(0, (killer.barrageCd || 0) - cdCut);
       }
       if (healSh > 0) {
         killer.shield = Math.min(killer.maxShield, killer.shield + killer.maxShield * healSh);
@@ -5624,9 +5929,9 @@ function finishMatch(win, customSub = '') {
 
   const s = getSave();
   const prevSp = getTotalTalentPoints(s);
+  const wasCleared100 = isClearedCampaign(s);
   let stars = 0, unlockMsg = '';
-  const earnedTp = win ? levelCfg.tpReward + playerKills * 4 : Math.max(15, playerKills * 3);
-  s.tp += earnedTp;
+  let earnedTp = win ? levelCfg.tpReward + playerKills * 4 : Math.max(15, playerKills * 3);
 
   if (win) {
     stars = playerDeaths === 0 ? 3 : (playerDeaths <= 2 ? 2 : 1);
@@ -5642,7 +5947,13 @@ function finishMatch(win, customSub = '') {
       else if (nextLv === UNLOCKS.phantom) unlockMsg = '🎉 新角色已解锁：👻 幽影特勤（穿云狙+量子闪现+脉冲震爆）！';
       else if (nextLv === UNLOCKS.titan) unlockMsg = '🎉 第四章开启 & 新角色解锁：🔥 泰坦领主（等离子炮+能量穹顶+天基激光）！';
     }
+    if (currentLevel === 100 && (!wasCleared100 || !s.seenCutscenes.clearBonus100)) {
+      s.seenCutscenes.clearBonus100 = true;
+      earnedTp += 1500;
+      unlockMsg = '👑 终局毕业大礼：解锁隐藏神将【零号觉醒（究极技·终末超新星）】+ 军械Lv.25超限 + 永久「零号终结者」光环 + 1500 TP & 8天赋点！';
+    }
   }
+  s.tp += earnedTp;
   const earnedSp = Math.max(0, getTotalTalentPoints(s) - prevSp);
   persistStorage();
 
@@ -5655,14 +5966,14 @@ function finishMatch(win, customSub = '') {
     killRings.push({ x: player.x, y: player.y, r: 16, maxR: 160, life: 0.75, maxLife: 0.75 });
   }
   const ff = document.getElementById('finishFlash');
-  document.getElementById('ffEn').textContent = win ? 'MISSION ACCOMPLISHED' : 'MISSION FAILED';
-  document.getElementById('ffCn').textContent = win ? '行动胜利' : '战局失利';
+  document.getElementById('ffEn').textContent = win ? (currentLevel === 100 ? 'PROTOCOL ZERO CLEARED' : 'MISSION ACCOMPLISHED') : 'MISSION FAILED';
+  document.getElementById('ffCn').textContent = win ? (currentLevel === 100 ? '终章制霸' : '行动胜利') : '战局失利';
   ff.className = 'show' + (win ? '' : ' lose');
 
   const tid = setTimeout(() => {
     ff.className = '';
     if (win && currentLevel === 100) {
-      playCutscene('ending', () => showEndModal(win, stars, earnedTp, '全部 100 关战役圆满通关！循环终结！', unlockMsg, earnedSp));
+      playCutscene('ending', () => showEndModal(win, stars, earnedTp, '全部 100 关战役圆满通关！【零号觉醒】与军械 Lv.25 超限已解禁！', unlockMsg, earnedSp));
       return;
     }
     showEndModal(win, stars, earnedTp, customSub || (win ? '敌军防线已彻底瓦解，干得漂亮！' : '敌军火力凶猛，去「军械与天赋」升级战力后再战！'), unlockMsg, earnedSp);
@@ -5674,7 +5985,7 @@ function showEndModal(win, stars, tp, sub, unlockMsg = '', earnedSp = 0) {
   const card = document.getElementById('endCard');
   card.classList.toggle('lose', !win);
   document.getElementById('endStageTag').textContent = `STAGE ${String(currentLevel).padStart(2,'0')} // ${levelCfg.ch.name.split(' · ')[0]}`;
-  document.getElementById('endTitle').textContent = win ? '行动胜利' : '战局失利';
+  document.getElementById('endTitle').textContent = win ? (currentLevel === 100 ? '👑 终章圆满通关' : '行动胜利') : '战局失利';
   document.getElementById('endSub').textContent = sub;
 
   // 评级印章（S/A/B/C）
@@ -5688,7 +5999,8 @@ function showEndModal(win, stars, tp, sub, unlockMsg = '', earnedSp = 0) {
   // 荣誉称号
   let honor = '🛡 浴血奋战 · 整备再战';
   if (win) {
-    if (levelCfg.isBoss) honor = `👑 终结者 · 击溃【${levelCfg.ch.bossName.split(' ')[0]}】`;
+    if (currentLevel === 100) honor = '👑 零号终结者 · 隐藏神将【零号觉醒】已解禁';
+    else if (levelCfg.isBoss) honor = `👑 终结者 · 击溃【${levelCfg.ch.bossName.split(' ')[0]}】`;
     else if (playerDeaths === 0 && playerKills >= 8) honor = '👑 零阵亡战神 · 全场 MVP';
     else if (playerBestStreak >= 4) honor = `🔥 最高 ${playerBestStreak} 连杀 · 战场主宰`;
     else if (playerDeaths === 0) honor = '⭐ 完美突击 · 零战损通关';
@@ -5722,7 +6034,7 @@ function showEndModal(win, stars, tp, sub, unlockMsg = '', earnedSp = 0) {
   document.getElementById('endStatStreak').textContent = `${playerBestStreak} 连杀`;
   document.getElementById('endStatDeaths').textContent = `${playerDeaths} 次`;
   const rewardLabel = document.getElementById('endRewardLabel');
-  if (rewardLabel) rewardLabel.textContent = '🎖 战术军功奖励';
+  if (rewardLabel) rewardLabel.textContent = currentLevel === 100 && win ? '👑 终章毕业大赏' : '🎖 战术军功奖励';
   animateRollNumber(document.getElementById('endTpVal'), tp, '+', earnedSp > 0 ? ` TP · 🌟+${earnedSp}天赋` : ' TP', 760);
   document.getElementById('endSaveTag').textContent = cloudUser ? '☁ 已同步至云端并本机备份' : '💾 已自动保存至本机浏览器存档';
 
@@ -5745,7 +6057,7 @@ function showEndModal(win, stars, tp, sub, unlockMsg = '', earnedSp = 0) {
       { lv: UNLOCKS.barrage, prev: 36, name: '机甲终极技 · 集群轰炸' },
       { lv: UNLOCKS.phantom, prev: 51, name: '新角色 · 幽影特勤' },
       { lv: UNLOCKS.titan, prev: 61, name: '终极角色 · 泰坦领主' },
-      { lv: 100, prev: 76, name: '终极 Boss · 零号原体' }
+      { lv: 100, prev: 76, name: '终极 Boss · 零号原体（通关解锁零号觉醒）' }
     ];
     const nextM = milestones.find(m => s.maxUnlocked < m.lv);
     if (nextM) {
@@ -5754,14 +6066,27 @@ function showEndModal(win, stars, tp, sub, unlockMsg = '', earnedSp = 0) {
       ut.textContent = `🔓 距离解锁【${nextM.name}】还差 ${rem} 关（第 ${nextM.lv} 关）`;
       ubarWrap.style.display = 'block';
       ubar.style.width = pct + '%';
-    } else {
-      ut.textContent = '✨ 全军械与战术机甲已解锁！向 100 关巅峰冲刺！';
+    } else if (!isClearedCampaign(s)) {
+      ut.textContent = '👑 击败第 100 关【零号原体】即可解锁隐藏毕业角色「零号觉醒」+ 军械 Lv.25 超限！';
       ubarWrap.style.display = 'none';
+    } else {
+      const totStars = getTotalStarsCount(s);
+      if (totStars < 300) {
+        ut.textContent = `⭐ 全百关满星收藏进度：${totStars}/300★（集齐 300★ 解锁「满星传奇」+15%全角色光环 & +4天赋点）`;
+        ubarWrap.style.display = 'block';
+        ubar.style.width = Math.max(8, Math.round((totStars / 300) * 100)) + '%';
+      } else {
+        ub.classList.add('unlocked-now');
+        ut.textContent = '🌌 全百关 300★ 满星制霸达成！最高荣耀「满星传奇指挥官」已永久生效！';
+        ubarWrap.style.display = 'none';
+      }
     }
   }
 
   document.getElementById('endLeftBtn').textContent = '选关';
-  document.getElementById('endActionBtn').textContent = win ? (currentLevel < 100 ? `挑战第 ${currentLevel + 1} 关 ▸` : '返回主界面') : '重新挑战本关 ↻';
+  document.getElementById('endActionBtn').textContent = win
+    ? (currentLevel < 100 ? `挑战第 ${currentLevel + 1} 关 ▸` : '♾ 携零号觉醒战无尽 ▸')
+    : '重新挑战本关 ↻';
   openScreen('endModal');
   if (win) launchVictoryConfetti();
 }
@@ -5776,7 +6101,13 @@ function onEndPrimaryAction() {
     if (currentLevel < 100) {
       exitBattleToMenu(null);
       openLevelBrief(currentLevel + 1);
-    } else exitBattleToMenu('mainMenu');
+    } else {
+      if (isRoleUnlocked('zero')) {
+        chosenStartClass = 'zero'; nextRespawnRole = 'zero'; settings.lastRole = 'zero'; saveUiPrefs();
+      }
+      exitBattleToMenu(null);
+      openEndlessScreen();
+    }
   } else {
     openScreen(null);
     startBattle(currentLevel);
@@ -5929,7 +6260,7 @@ function update(dt) {
     if (u.team === 'blue') blueAlive++; else redAlive++;
     u.fireTimer = Math.max(0, u.fireTimer - dt);
     u.jumpCd = Math.max(0, u.jumpCd - dt);
-    u.stunTimer = Math.max(0, u.stunTimer - dt * (u.role === 'titan' ? 2.0 : 1));
+    u.stunTimer = Math.max(0, u.stunTimer - dt * (u.role === 'titan' || u.role === 'zero' ? 2.0 : 1));
     u.muzzleFlash = Math.max(0, u.muzzleFlash - dt);
     u.invulnTimer = Math.max(0, (u.invulnTimer || 0) - dt);
     u.hitFlash = Math.max(0, (u.hitFlash || 0) - dt);
@@ -5937,6 +6268,9 @@ function update(dt) {
     u.stealthTimer = Math.max(0, (u.stealthTimer || 0) - dt);
     u.aegisTimer = Math.max(0, (u.aegisTimer || 0) - dt);
     u.aegisReflectCd = Math.max(0, (u.aegisReflectCd || 0) - dt);
+    u.zeroShieldTimer = Math.max(0, (u.zeroShieldTimer || 0) - dt);
+    u.zeroCritTimer = Math.max(0, (u.zeroCritTimer || 0) - dt);
+    u.zeroOverdriveTimer = Math.max(0, (u.zeroOverdriveTimer || 0) - dt);
     u.rollArmorTimer = Math.max(0, (u.rollArmorTimer || 0) - dt);
     u.overdriveTimer = Math.max(0, (u.overdriveTimer || 0) - dt);
     u.ambushTimer = Math.max(0, (u.ambushTimer || 0) - dt);
@@ -6013,7 +6347,7 @@ function update(dt) {
     if (u.shieldRegenDelay > 0) u.shieldRegenDelay -= dt;
     else if (u.shield < u.maxShield) {
       const wasBelow = u.shield < u.maxShield;
-      const ttCoreRegen = (u.isPlayer && u.role === 'titan') ? (1 + getTalentLv('tt_core') * 0.18) : 1;
+      const ttCoreRegen = (u.isPlayer && u.role === 'titan') ? (1 + getTalentLv('tt_core') * 0.18) : ((u.isPlayer && u.role === 'zero') ? (1.2 + getTalentLv('zr_core') * 0.20) : 1);
       u.shield = Math.min(u.maxShield, u.shield + (u.isPlayer ? 45 * getPlayerBonuses().shield * ttCoreRegen : 16) * dt);
       if (u.isPlayer && wasBelow && u.shield >= u.maxShield) {
         killRings.push({ x: u.x, y: u.y, r: 6, maxR: 48, life: 0.32, maxLife: 0.32, color: '#7dd3fc' });
@@ -6046,7 +6380,8 @@ function update(dt) {
         const agUltSpd = (u.role === 'agent' && u.overdriveTimer > 0) ? (1 + getTalentLv('ag_ult') * 0.04) : 1;
         const ttCoreSpd = (u.role === 'titan' && u.shield > 0) ? (1 + getTalentLv('tt_core') * 0.03) : 1;
         const aegisSpd = (u.role === 'titan' && u.aegisTimer > 0) ? 1.12 : 1;
-        const spd = (u.stunTimer > 0 ? u.speed * 0.5 : u.speed) * agCoreAir * agUltSpd * ttCoreSpd * aegisSpd * (u.stealthTimer > 0 ? 1.32 : 1) * (tbSpd ? tbSpd.speedMult : 1);
+        const zeroOdSpd = (u.role === 'zero' && u.zeroOverdriveTimer > 0) ? 1.25 : 1;
+        const spd = (u.stunTimer > 0 ? u.speed * 0.5 : u.speed) * agCoreAir * agUltSpd * ttCoreSpd * aegisSpd * zeroOdSpd * (u.stealthTimer > 0 ? 1.32 : 1) * (tbSpd ? tbSpd.speedMult : 1);
         u.x += (mx/l) * Math.min(1, l) * spd * dt;
         u.y += (my/l) * Math.min(1, l) * spd * dt;
       }
@@ -6115,6 +6450,16 @@ function update(dt) {
       if (!u.alive || u.team === b.team) continue;
       if (b.hitSet && b.hitSet.has(u)) continue;
       if (Math.hypot(u.x - b.x, u.y - b.y) < u.radius + (b.pierce || b.splash > 0 ? 7 : 4)) {
+        if (b.weaponId === 'zero_lance' && b.pierce && b.splash > 0) {
+          // 零号双星光矛：贯穿敌阵的同时在每个命中的目标身上触发青金量子微爆与破盾！
+          b.hitSet.add(u);
+          explodeAt(b.x, b.y, b.splash, b.dmg, b.owner, b.weaponName, {
+            directTarget: u, directBonus: 1.15, shieldBreak: 1.30, falloff: 0.35, ringColor: '#38bdf8', shake: 2.2
+          });
+          spawnParticles(b.x, b.y, '#fef08a', 6, 150);
+          b.dmg *= 0.90;
+          continue;
+        }
         if (b.splash > 0) {
           explodeAt(b.x, b.y, b.splash, b.dmg, b.owner, b.weaponName, plasmaExtra(u));
           hit = true; break;
@@ -6157,6 +6502,78 @@ function update(dt) {
   }
   for (let i = orbitalBeams.length - 1; i >= 0; i--) {
     const ob = orbitalBeams[i]; ob.life -= dt; ob.tickCd -= dt;
+    if (ob.isZeroNova) {
+      // 究极技【终末超新星】：超强黑洞引力牵引 + 8目标连锁裁决光束 + 终极超新星核爆 + 全队狂暴共振！
+      for (const en of units) {
+        if (!en.alive || en.team === ob.team || en.isBoss) continue;
+        const dx = ob.x - en.x, dy = ob.y - en.y;
+        const d = Math.hypot(dx, dy);
+        if (d > 16 && d <= ob.radius + en.radius + 40) {
+          const pull = 235 * dt;
+          en.x = Math.max(en.radius, Math.min(MAP_W - en.radius, en.x + (dx / d) * pull));
+          en.y = Math.max(en.radius, Math.min(MAP_H - en.radius, en.y + (dy / d) * pull));
+          resolveObstacles(en);
+        }
+      }
+      if (ob.tickCd <= 0) {
+        ob.tickCd = 0.22;
+        spawnParticles(ob.x + (Math.random()-0.5)*110, ob.y + (Math.random()-0.5)*110, '#22d3ee', 9, 210);
+        spawnParticles(ob.x + (Math.random()-0.5)*70, ob.y + (Math.random()-0.5)*70, '#fde047', 6, 190);
+        const targets = [];
+        for (const en of units) {
+          if (!en.alive || en.team === ob.team) continue;
+          const d = Math.hypot(en.x - ob.x, en.y - ob.y);
+          if (d <= ob.radius + en.radius + 65) targets.push({ en, d });
+        }
+        targets.sort((a, b) => (b.en.isBoss ? 1 : 0) - (a.en.isBoss ? 1 : 0) || a.d - b.d);
+        for (let k = 0; k < Math.min(8, targets.length); k++) {
+          const en = targets[k].en;
+          lightningArcs.push({
+            x1: ob.x, y1: ob.y, x2: en.x, y2: en.y, life: 0.16, isPlayer: true, primary: k < 2,
+            color: k % 2 === 0 ? 'rgba(34,211,238,0.96)' : 'rgba(253,224,71,0.96)'
+          });
+          damageUnit(en, ob.tickDmg * (en.isBoss ? 1.25 : 1), ob.owner, '终末超新星');
+        }
+        if (mapObj && mapObj.phase === 'active' && Math.hypot(mapObj.x - ob.x, mapObj.y - ob.y) <= ob.radius + mapObj.radius + 40) {
+          damageCore(ob.tickDmg * 1.6, ob.owner);
+        }
+      }
+      if (ob.life <= 0) {
+        // 终末超新星终结核爆！
+        const finalRad = ob.radius + 80;
+        explodeAt(ob.x, ob.y, finalRad, ob.tickDmg * 5.2, ob.owner, '终末超新星', {
+          ringColor: '#22d3ee', shieldBreak: 1.50, falloff: 0.20, shake: 14
+        });
+        killRings.push({ x: ob.x, y: ob.y, r: 24, maxR: finalRad + 55, life: 0.65, maxLife: 0.65, color: '#fde047' });
+        killRings.push({ x: ob.x, y: ob.y, r: 12, maxR: finalRad, life: 0.48, maxLife: 0.48, color: '#ffffff' });
+        spawnParticles(ob.x, ob.y, '#22d3ee', 28, 340);
+        spawnParticles(ob.x, ob.y, '#fde047', 24, 300);
+        for (const en of units) {
+          if (!en.alive || en.team === ob.team) continue;
+          if (Math.hypot(en.x - ob.x, en.y - ob.y) <= finalRad + en.radius) {
+            if (en.isBoss) damageUnit(en, ob.tickDmg * 1.85, ob.owner, '超新星破核', { skipThorns: true });
+            if (ob.armorBreakSec > 0) {
+              en.armorBreakTimer = Math.max(en.armorBreakTimer || 0, ob.armorBreakSec);
+              en.armorBreakMult = Math.max(en.armorBreakMult || 1, 1.30);
+            }
+          }
+        }
+        // 全图队友回盾 55% + 5 秒 +25% 火力「零号共鸣」狂暴增益！
+        for (const al of units) {
+          if (al.alive && al.team === ob.team) {
+            al.shield = Math.min(al.maxShield, al.shield + al.maxShield * 0.55);
+            al.aegisBuffTimer = Math.max(al.aegisBuffTimer || 0, 5.0);
+            al.aegisBuffMult = Math.max(al.aegisBuffMult || 1, 1.25);
+          }
+        }
+        if (ob.owner && ob.owner.isPlayer && ob.owner.alive) {
+          killRings.push({ x: ob.owner.x, y: ob.owner.y, r: 10, maxR: 88, life: 0.45, maxLife: 0.45, color: '#22d3ee' });
+          Sound.play('explode', 0.45);
+        }
+        orbitalBeams.splice(i, 1);
+      }
+      continue;
+    }
     // 卫星持续追踪最近敌人（优先锁定 BOSS）
     let trackTarget = null, bestTrackScore = 1e9;
     for (const en of units) {
@@ -6541,6 +6958,51 @@ function draw() {
     const pulse = 0.78 + 0.22 * Math.sin(tNow * 7.5);
     const pullFrac = 1 - ((tNow * 0.85) % 1);
     ctx.save();
+    if (ob.isZeroNova) {
+      // 究极技【终末超新星】：引力奇点黑洞 + 双色吸积星环 + 贯穿天穹青金能量柱
+      const charge = 1 - Math.max(0, ob.life / ob.maxLife);
+      const rad = ob.radius;
+      const gArea = ctx.createRadialGradient(ob.x, ob.y, 12, ob.x, ob.y, rad);
+      gArea.addColorStop(0, 'rgba(2, 6, 23, 0.92)');
+      gArea.addColorStop(0.28, 'rgba(14, 116, 144, 0.48)');
+      gArea.addColorStop(0.68, 'rgba(56, 189, 248, 0.22)');
+      gArea.addColorStop(1, 'rgba(253, 224, 71, 0.04)');
+      ctx.beginPath(); ctx.arc(ob.x, ob.y, rad, 0, Math.PI * 2);
+      ctx.fillStyle = gArea; ctx.fill();
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.9)'; ctx.lineWidth = 3.2; ctx.stroke();
+      // 双重收缩引力波纹
+      ctx.beginPath(); ctx.arc(ob.x, ob.y, Math.max(22, rad * pullFrac), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(1 - pullFrac) * 0.88})`; ctx.lineWidth = 2.8; ctx.stroke();
+      const pull2 = (pullFrac + 0.5) % 1;
+      ctx.beginPath(); ctx.arc(ob.x, ob.y, Math.max(22, rad * pull2), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - pull2) * 0.78})`; ctx.lineWidth = 2.2; ctx.stroke();
+      // 反向双旋转量子星环
+      ctx.save(); ctx.translate(ob.x, ob.y); ctx.rotate(tNow * 2.2);
+      ctx.setLineDash([22, 12]); ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, rad * 0.74, 0, Math.PI * 2); ctx.stroke();
+      ctx.rotate(-tNow * 4.0);
+      ctx.setLineDash([12, 10]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, rad * 0.48, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+      // 贯穿天际白金青蓝星核柱（随蓄能变粗）
+      const bw = (36 + charge * 44) * pulse;
+      const grd = ctx.createLinearGradient(ob.x - bw, 0, ob.x + bw, 0);
+      grd.addColorStop(0, 'rgba(34,211,238,0)');
+      grd.addColorStop(0.22, 'rgba(34,211,238,0.68)');
+      grd.addColorStop(0.42, 'rgba(253,224,71,0.9)');
+      grd.addColorStop(0.5, 'rgba(255,255,255,1)');
+      grd.addColorStop(0.58, 'rgba(253,224,71,0.9)');
+      grd.addColorStop(0.78, 'rgba(34,211,238,0.68)');
+      grd.addColorStop(1, 'rgba(34,211,238,0)');
+      ctx.fillStyle = grd;
+      ctx.fillRect(ob.x - bw, ob.y - 980, bw * 2, 980);
+      // 奇点黑核与白炽事件视界环
+      ctx.fillStyle = '#020617';
+      ctx.beginPath(); ctx.arc(ob.x, ob.y, 26 + charge * 18, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3.5; ctx.stroke();
+      ctx.restore();
+      continue;
+    }
     // 地面高温力场区
     ctx.beginPath(); ctx.arc(ob.x, ob.y, ob.radius, 0, Math.PI * 2);
     ctx.fillStyle = `rgba(251, 191, 36, ${0.22 * pulse})`; ctx.fill();
@@ -6660,7 +7122,49 @@ function draw() {
       ctx.fillStyle = 'rgba(249, 115, 22, 0.28)';
       ctx.beginPath(); ctx.arc(0, 0, u.radius + 6, 0, Math.PI * 2); ctx.fill();
     }
-    if (u.role === 'titan') {
+    if (u.isPlayer && isClearedCampaign()) {
+      // 通关第100关永久【零号终结者】星环光环
+      ctx.save();
+      ctx.rotate(nowSec * 0.45);
+      ctx.setLineDash([7, 7]);
+      ctx.strokeStyle = isAll300Stars() ? 'rgba(254, 240, 138, 0.72)' : 'rgba(56, 189, 248, 0.55)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(0, 0, u.radius + 11.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    if (u.zeroShieldTimer > 0) {
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.20)';
+      ctx.beginPath(); ctx.arc(0, 0, u.radius + 15, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, u.radius + 15, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (u.zeroOverdriveTimer > 0) {
+      ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.arc(0, 0, u.radius + 18 + Math.sin(nowSec * 16) * 2.5, 0, Math.PI * 2); ctx.stroke();
+    }
+    if (u.role === 'zero') {
+      // 隐藏毕业角色【零号觉醒】：黑曜白金机甲 + 双翼浮游光翼 + 旋转零号星核 + 双星光矛
+      const wingPulse = Math.sin(nowSec * 9) * 3;
+      ctx.fillStyle = 'rgba(34,211,238,0.28)';
+      ctx.beginPath();
+      ctx.moveTo(-8, -14); ctx.lineTo(-32, -32 - wingPulse); ctx.lineTo(-22, -8); ctx.closePath();
+      ctx.moveTo(-8, 14); ctx.lineTo(-32, 32 + wingPulse); ctx.lineTo(-22, 8); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 1.8; ctx.stroke();
+      // 黑曜白金肩甲与躯干
+      ctx.fillStyle = '#090d1a'; ctx.fillRect(-16, -22, 28, 44);
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-12, -20, 20, 12); ctx.fillRect(-12, 8, 20, 12);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.strokeRect(-12, -20, 20, 40);
+      // 零号光核胸甲
+      ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI*2); ctx.fill();
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(4, 0, 3.8, -Math.PI/2, Math.PI/2); ctx.fill();
+      // 双臂量子光矛炮管
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(6, -15, 25, 5.5); ctx.fillRect(6, 9.5, 25, 5.5);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(14, -13.5, 19, 2.5); ctx.fillRect(14, 11, 19, 2.5);
+      ctx.fillStyle = '#fde047'; ctx.fillRect(28, -14.5, 5, 4.5); ctx.fillRect(28, 10, 5, 4.5);
+    } else if (u.role === 'titan') {
       ctx.fillStyle = '#0f172a'; ctx.fillRect(-20, -28, 34, 56);
       ctx.fillStyle = '#b45309'; ctx.fillRect(-16, -25, 26, 15); ctx.fillRect(-16, 10, 26, 15);
       ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.strokeRect(-16, -25, 26, 50);
@@ -6714,7 +7218,7 @@ function draw() {
         ctx.strokeStyle = 'rgba(192, 132, 252, 0.36)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 5]);
         ctx.beginPath(); ctx.moveTo(u.radius + 6, 0); ctx.arc(u.radius + 6, 0, 260, -0.42, 0.42); ctx.closePath(); ctx.stroke();
       } else {
-        ctx.strokeStyle = u.role === 'mech' ? 'rgba(251,191,36,0.34)' : 'rgba(125,211,252,0.32)';
+        ctx.strokeStyle = u.role === 'zero' ? 'rgba(253,224,71,0.45)' : (u.role === 'mech' ? 'rgba(251,191,36,0.34)' : 'rgba(125,211,252,0.32)');
         ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
         ctx.beginPath(); ctx.moveTo(u.radius + 8, 0); ctx.lineTo(u.radius + 210, 0); ctx.stroke();
       }
@@ -6722,7 +7226,12 @@ function draw() {
     }
     if (u.muzzleFlash > 0) {
       if (u.isPlayer) {
-        if (u.weaponKey === 'shotgun') {
+        if (u.weaponKey === 'zero_lance') {
+          ctx.fillStyle = 'rgba(34,211,238,0.65)';
+          ctx.beginPath(); ctx.arc(u.radius + 13, -12, 11, 0, Math.PI*2); ctx.arc(u.radius + 13, 12, 11, 0, Math.PI*2); ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(u.radius + 13, -12, 5.5, 0, Math.PI*2); ctx.arc(u.radius + 13, 12, 5.5, 0, Math.PI*2); ctx.fill();
+        } else if (u.weaponKey === 'shotgun') {
           // 破阵者：炽焰扇形冲击波锥光
           ctx.fillStyle = 'rgba(251,146,60,0.48)';
           ctx.beginPath(); ctx.moveTo(u.radius + 8, 0); ctx.arc(u.radius + 8, 0, 48, -0.34, 0.34); ctx.closePath(); ctx.fill();
@@ -6821,6 +7330,17 @@ function draw() {
       ctx.fillStyle = 'rgba(251,191,36,0.45)'; ctx.beginPath(); ctx.arc(b.x, b.y, 12.5, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(b.x, b.y, 7.2, 0, Math.PI*2); ctx.fill();
       ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(b.x, b.y, 3.6, 0, Math.PI*2); ctx.fill();
+    } else if (b.weaponId === 'zero_lance') {
+      // 零号觉醒【零号双星光矛】：贯穿青金量子光矛 + 高亮星核
+      const ztx = b.x - b.vx * 0.068, zty = b.y - b.vy * 0.068;
+      ctx.strokeStyle = 'rgba(34,211,238,0.88)'; ctx.lineWidth = 8.5;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(ztx, zty); ctx.stroke();
+      ctx.strokeStyle = 'rgba(253,224,71,0.92)'; ctx.lineWidth = 4.2;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(ztx, zty); ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.0;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(ztx, zty); ctx.stroke();
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(b.x, b.y, 5.2, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(b.x, b.y, 2.8, 0, Math.PI*2); ctx.fill();
     } else if (b.weaponId === 'mech_mg') {
       // 玩家机甲双联机枪：重型熔金曳光弹束
       ctx.strokeStyle = 'rgba(251,191,36,0.9)'; ctx.lineWidth = 6.5;
