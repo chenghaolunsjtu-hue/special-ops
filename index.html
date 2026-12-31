@@ -5380,12 +5380,14 @@ function triggerZeroRift(u) {
 }
 
 function triggerZeroDrones(u) {
-  if ((u.skill3Cd || 0) > 0) return;
+  if ((u.skill3Cd || 0) > 0 || (u.zeroDronesTimer || 0) > 0) return;
   const tb = getTeamBuff(u.team), b = u.isPlayer ? getPlayerBonuses() : { dmg: 1, cd: 1 };
   const zrCore = u.isPlayer ? getTalentLv('zr_core') : 0;
-  u.skill3Cd = 10.0 * b.cd * (tb ? tb.cdMult : 1);
   const dur = 6.5 + zrCore * 0.4;
-  u.zeroDronesTimer = Math.max(u.zeroDronesTimer || 0, dur);
+  // 浮游炮结束后至少保留 5 秒冷却空档，满减CD也无法无缝连发！
+  const recoveryCd = Math.max(5.0, 18.0 * b.cd * (tb ? tb.cdMult : 1));
+  u.skill3Cd = dur + recoveryCd;
+  u.zeroDronesTimer = dur;
   u.zeroDroneFireCd = 0;
   u.zeroShieldTimer = Math.max(u.zeroShieldTimer || 0, 2.5);
   u.shield = Math.min(u.maxShield, u.shield + u.maxShield * 0.65);
