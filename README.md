@@ -5,4 +5,4 @@
 - 🎮 **在线玩游戏**：https://chenghaolunsjtu-hue.github.io/special-ops/
 - 🎬 **28 秒实机宣传片**：https://chenghaolunsjtu-hue.github.io/special-ops/trailer/
 
-> 联合制作：**咬金爸 · 小奥**
+> 联合制作：**小奥 · 咬金爸**
