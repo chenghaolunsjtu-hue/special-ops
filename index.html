@@ -2398,7 +2398,7 @@ function showBriefModal(lv) {
   document.getElementById('briefTitle').textContent = `第 ${lv} 关 · ${cfg.ch.name}${cfg.isBoss ? ' 【BOSS 决战】' : ''}`;
   document.getElementById('briefEnemy').textContent = `敌方部队：${cfg.ch.enemyFaction}（15人 · 难度系数 x${cfg.diffScale.toFixed(2)}）`;
   document.getElementById('briefGoal').textContent = cfg.isBoss
-    ? `胜利条件：击溃【${cfg.ch.bossName}】或达成 ${cfg.goalKills} 击杀`
+    ? `胜利条件：必须击溃【${cfg.ch.bossName}】方可过关（超时或敌达 ${cfg.goalKills} 杀则失败）`
     : `胜利条件：率先达成 ${cfg.goalKills} 击杀`;
 
   const hasShot = isUnlocked('shotgun'), hasTaser = isUnlocked('taser');
@@ -4118,8 +4118,13 @@ function captureCore(team, capturer) {
 
   // 团队击杀分奖励（普通核心 +1，逆风抢核额外 +2，远古泰坦核 +3）
   const bonusPts = (ct.id === 'elder' ? 3 : 1) + (isComeback ? 2 : 0);
-  if (isBlue) blueScore = Math.min(levelCfg.goalKills, blueScore + bonusPts);
-  else redScore = Math.min(levelCfg.goalKills, redScore + bonusPts);
+  if (isBlue) {
+    blueScore = (gameMode !== 'endless' && levelCfg.isBoss)
+      ? (blueScore + bonusPts)
+      : Math.min(levelCfg.goalKills, blueScore + bonusPts);
+  } else {
+    redScore = Math.min(levelCfg.goalKills, redScore + bonusPts);
+  }
 
   // 施加限时团队 Buff
   teamBuffs[team] = Object.assign({}, ct, { timeLeft: ct.duration, maxTime: ct.duration });
@@ -4152,12 +4157,15 @@ function captureCore(team, capturer) {
     floatTexts.push({ x: mapObj.x, y: mapObj.y - 36, vx: 0, vy: -110, gravity: 120, text: `${ct.icon} 夺取核心!`, life: 1.2, maxLife: 1.2, isDmg: false, isCrit: true, baseSize: 28, color: '#fde047' });
   }
 
-  // 检查是否靠核心分直接获胜或清波
+  // 检查是否靠核心分直接获胜或清波（战役 BOSS 关必须击溃 BOSS，不能靠分数直接过关！）
   if (gameMode === 'endless') {
     if (blueScore >= levelCfg.goalKills) { onEndlessWaveCleared(false); return; }
   } else {
-    if (blueScore >= levelCfg.goalKills) { finishMatch(true); return; }
-    if (redScore >= levelCfg.goalKills) { finishMatch(false); return; }
+    if (!levelCfg.isBoss && blueScore >= levelCfg.goalKills) { finishMatch(true); return; }
+    if (redScore >= levelCfg.goalKills) {
+      finishMatch(false, levelCfg.isBoss ? `敌军已达成 ${levelCfg.goalKills} 击杀，未能在防线崩溃前击溃章节 BOSS！` : '');
+      return;
+    }
   }
 
   // 进入下一次冷却并交替南北坑位
@@ -4584,7 +4592,9 @@ function startBattle(lv, isEndless = false) {
   } else {
     document.getElementById('siTop').textContent = `${levelCfg.isBoss ? '👑 ' : ''}第${levelCfg.ch.id}章 · 第${lv}关`;
     document.getElementById('siSub').textContent = `${levelCfg.ch.name.split(' · ')[0]} · ${levelCfg.ch.enemyFaction}`;
-    document.getElementById('hudGoalText').textContent = `目标 ${levelCfg.goalKills} 杀`;
+    document.getElementById('hudGoalText').textContent = levelCfg.isBoss
+      ? `必杀BOSS · 防敌${levelCfg.goalKills}杀`
+      : `目标 ${levelCfg.goalKills} 杀`;
     document.getElementById('hudEnemyLabel').textContent = levelCfg.ch.enemyFaction;
     document.getElementById('hudLvTag').textContent = `第${levelCfg.ch.id}章·${lv}关`;
     if (emHud) emHud.style.display = 'none';
@@ -5021,7 +5031,7 @@ const TUTORIAL_STEPS = [
   {
     title: '📖 新手指南（1/4）· 战场界面与胜负规则',
     cards: [
-      { cls: 'gold', h: '🏆 顶部记分牌与取胜条件', p: '左侧蓝色为我方 15 人特战小队，右侧红色为 15 人敌军。先达到目标击杀数（或击败章节 BOSS）即获胜！定时刷新的南北「能量核心（火/土/风/远古核）」可夺取全队强力增益与翻盘分！' },
+      { cls: 'gold', h: '🏆 顶部记分牌与取胜条件', p: '左侧蓝色为我方 15 人特战小队，右侧红色为 15 人敌军。普通关卡先达到目标击杀即获胜；章节 BOSS 关（25/50/75/100 关）必须击溃 BOSS 方可过关！定时刷新的南北「能量核心」可夺取全队强力增益！' },
       { cls: '', h: '⚔ 个人战绩与小地图', p: '记分牌下方实时显示你的「⚔ 击杀 / 💀 阵亡」；左上角小地图标出敌我位置（黄点是你），下方是护盾条与生命条。' }
     ]
   },
@@ -5891,9 +5901,17 @@ function damageUnit(victim, dmg, killer, weaponName, opts = null) {
       if (victim.isBoss) { onEndlessWaveCleared(true); return; }
       if (blueScore >= levelCfg.goalKills) { onEndlessWaveCleared(false); return; }
     } else {
-      if (victim.isBoss) { finishMatch(true, `已击溃章节 BOSS【${victim.name}】！`); return; }
-      if (blueScore >= levelCfg.goalKills) finishMatch(true);
-      else if (redScore >= levelCfg.goalKills) finishMatch(false);
+      if (victim.isBoss) {
+        const bhFill = document.getElementById('bossHpFill'), bhTxt = document.getElementById('bossHpText');
+        if (bhFill) bhFill.style.width = '0%';
+        if (bhTxt) bhTxt.textContent = `0/${victim.maxHp + victim.maxShield}`;
+        finishMatch(true, `已击溃章节 BOSS【${victim.name}】！`);
+        return;
+      }
+      if (!levelCfg.isBoss && blueScore >= levelCfg.goalKills) finishMatch(true);
+      else if (redScore >= levelCfg.goalKills) {
+        finishMatch(false, levelCfg.isBoss ? `敌军已达成 ${levelCfg.goalKills} 击杀，未能在防线崩溃前击溃章节 BOSS！` : '');
+      }
     }
   }
 }
@@ -6288,6 +6306,7 @@ function update(dt) {
   if (matchTime <= 0) {
     matchTime = 0;
     if (gameMode === 'endless') finishEndlessRun(`第 ${endlessState ? endlessState.wave : 1} 波肃清超时，防线失守！`);
+    else if (levelCfg.isBoss) finishMatch(false, `倒计时结束，未能击溃章节 BOSS【${levelCfg.ch.bossName}】！`);
     else finishMatch(blueScore >= redScore);
     return;
   }
@@ -6769,6 +6788,28 @@ function update(dt) {
     } else if (blueLeft > 0 && blueLeft <= warnThresh) {
       mpEl.className = 'victory';
       mpEl.textContent = `🔥 突破冲刺！仅差 ${blueLeft} 杀无缝进入第 ${endlessState.wave + 1} 波！`;
+      edgeEl.classList.remove('show');
+      if (!alertedVictory) { alertedVictory = true; Sound.play('ui', 0.35); }
+    } else {
+      mpEl.className = '';
+      edgeEl.classList.remove('show');
+    }
+  } else if (levelCfg.isBoss) {
+    const bossTotal = bossUnit ? (bossUnit.maxHp + bossUnit.maxShield) : 1;
+    const bossCur = (bossUnit && bossUnit.alive) ? (bossUnit.hp + bossUnit.shield) : 0;
+    if (matchTime <= 30) {
+      mpEl.className = 'danger';
+      mpEl.textContent = `⚠ BOSS 决战仅剩 ${Math.ceil(matchTime)} 秒！必须击溃【${levelCfg.ch.bossName}】方可过关！`;
+      edgeEl.classList.add('show');
+      if (!alertedDanger) { alertedDanger = true; Sound.play('alarm', 0.35); }
+    } else if (redLeft > 0 && redLeft <= warnThresh) {
+      mpEl.className = 'danger';
+      mpEl.textContent = `⚠ 防线危急！敌方仅差 ${redLeft} 杀将导致失败，速速集火击杀 BOSS！`;
+      edgeEl.classList.add('show');
+      if (!alertedDanger) { alertedDanger = true; Sound.play('alarm', 0.35); }
+    } else if (bossUnit && bossUnit.alive && bossCur > 0 && bossCur <= bossTotal * 0.25) {
+      mpEl.className = 'victory';
+      mpEl.textContent = `🔥 斩首决胜！BOSS【${bossUnit.name}】已残血，全力将其彻底击溃！`;
       edgeEl.classList.remove('show');
       if (!alertedVictory) { alertedVictory = true; Sound.play('ui', 0.35); }
     } else {
